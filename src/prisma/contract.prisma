@@ -1,21 +1,158 @@
 // use prisma-8
 
-model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt TimestamptzString @default(now())
-  updatedAt temporal.updatedAtString()
+enum UserRole {
+  @@type("pg/text@1")
+  ADMIN = "ADMIN"
+  EDITOR = "EDITOR"
+  REVIEWER = "REVIEWER"
 }
 
-model Post {
-  id        Int      @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User     @relation(fields: [authorId], references: [id])
-  authorId  Int
+enum VillageNameKind {
+  @@type("pg/text@1")
+  ALTERNATIVE = "ALTERNATIVE"
+  TRANSLITERATION = "TRANSLITERATION"
+  FORMER = "FORMER"
+  HISTORICAL = "HISTORICAL"
+}
+
+enum VerificationStatus {
+  @@type("pg/text@1")
+  DRAFT = "DRAFT"
+  VERIFIED = "VERIFIED"
+}
+
+enum AuditAction {
+  @@type("pg/text@1")
+  CREATE = "CREATE"
+  UPDATE = "UPDATE"
+  VERIFY = "VERIFY"
+  REMOVE = "REMOVE"
+}
+
+model User {
+  id           Int @id @default(autoincrement())
+  email        String @unique
+  passwordHash String
+  displayName  String
+  role         UserRole @default(EDITOR)
+  isActive     Boolean @default(true)
+  createdAt    TimestamptzString @default(now())
+  updatedAt    temporal.updatedAtString()
+
+  @@check(expression: "email = lower(btrim(email)) AND length(email) > 0", name: "user_email_normalized")
+  @@check(expression: "length(btrim(\"displayName\")) > 0", name: "user_display_name_required")
+}
+
+model Governorate {
+  id        Int @id @default(autoincrement())
+  nameAr    String @unique
+  nameEn    String?
   createdAt TimestamptzString @default(now())
   updatedAt temporal.updatedAtString()
+
+  @@check(expression: "length(btrim(\"nameAr\")) > 0", name: "governorate_name_required")
+}
+
+model Source {
+  id              Int @id @default(autoincrement())
+  title           String
+  publisher       String?
+  url             String?
+  publicationYear Int?
+  accessedAt      TimestamptzString?
+  referenceText   String?
+  createdAt       TimestamptzString @default(now())
+  updatedAt       temporal.updatedAtString()
+
+  @@check(expression: "length(btrim(title)) > 0", name: "source_title_required")
+}
+
+model Village {
+  id                  Int @id @default(autoincrement())
+  governorateId       Int
+  governorate         Governorate @relation(fields: [governorateId], references: [id], onDelete: Restrict)
+  nameAr              String
+  nameEn              String?
+  namingOrigin        String?
+  localAuthority      String?
+  latitude            Float?
+  longitude           Float?
+  locationDescription String?
+  elevationMeters     Float?
+  landAreaKm2         Float?
+  historicalOverview  String?
+  overviewSourceId    Int?
+  overviewSource      Source? @relation(fields: [overviewSourceId], references: [id], onDelete: Restrict)
+  version             Int @default(1)
+  deletedAt           TimestamptzString?
+  createdAt           TimestamptzString @default(now())
+  updatedAt           temporal.updatedAtString()
+
+  @@index([governorateId, nameAr, id])
+  @@index([overviewSourceId])
+  @@check(expression: "length(btrim(\"nameAr\")) > 0", name: "village_name_required")
+  @@check(expression: "(latitude IS NULL AND longitude IS NULL) OR (latitude IS NOT NULL AND longitude IS NOT NULL AND latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180)", name: "village_coordinates_valid")
+  @@check(expression: "\"landAreaKm2\" IS NULL OR \"landAreaKm2\" > 0", name: "village_area_positive")
+  @@check(expression: "\"historicalOverview\" IS NULL OR (length(btrim(\"historicalOverview\")) > 0 AND \"overviewSourceId\" IS NOT NULL)", name: "village_overview_sourced")
+  @@check(expression: "version > 0", name: "village_version_positive")
+}
+
+model VillageName {
+  id        Int @id @default(autoincrement())
+  villageId Int
+  village   Village @relation(fields: [villageId], references: [id], onDelete: Restrict)
+  name      String
+  language  String?
+  kind      VillageNameKind
+  createdAt TimestamptzString @default(now())
+  updatedAt temporal.updatedAtString()
+
+  @@unique([villageId, name, kind])
+  @@check(expression: "length(btrim(name)) > 0", name: "village_alias_required")
+}
+
+model PopulationRecord {
+  id            Int @id @default(autoincrement())
+  villageId     Int
+  village       Village @relation(fields: [villageId], references: [id], onDelete: Restrict)
+  sourceId      Int
+  source        Source @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+  population    Int
+  referenceYear Int
+  notes         String?
+  status        VerificationStatus @default(DRAFT)
+  verifiedById  Int?
+  verifiedBy    User? @relation(fields: [verifiedById], references: [id], onDelete: Restrict)
+  verifiedAt    TimestamptzString?
+  version       Int @default(1)
+  deletedAt     TimestamptzString?
+  createdAt     TimestamptzString @default(now())
+  updatedAt     temporal.updatedAtString()
+
+  @@index([villageId, referenceYear, id])
+  @@index([sourceId])
+  @@index([verifiedById])
+  @@index([villageId, referenceYear, sourceId], unique: true, where: "\"deletedAt\" IS NULL", name: "population_active_source_year")
+  @@check(expression: "population >= 0", name: "population_nonnegative")
+  // The application additionally rejects future reference years.
+  @@check(expression: "\"referenceYear\" > 0", name: "population_year_positive")
+  @@check(expression: "version > 0", name: "population_version_positive")
+  @@check(expression: "(status = 'DRAFT' AND \"verifiedById\" IS NULL AND \"verifiedAt\" IS NULL) OR (status = 'VERIFIED' AND \"verifiedById\" IS NOT NULL AND \"verifiedAt\" IS NOT NULL)", name: "population_verification_consistent")
+}
+
+model AuditLog {
+  id         Int @id @default(autoincrement())
+  actorId    Int
+  actor      User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  action     AuditAction
+  entityType String
+  entityId   Int
+  before     Json?
+  after      Json?
+  requestId  String?
+  createdAt  TimestamptzString @default(now())
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId])
+  @@check(expression: "\"entityId\" > 0 AND length(btrim(\"entityType\")) > 0", name: "audit_entity_valid")
 }
