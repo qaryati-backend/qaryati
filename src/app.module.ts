@@ -4,9 +4,19 @@ import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { GovernoratesModule } from './governorates/governorates.module';
+import { VillagesModule } from './villages/villages.module';
+import { PopulationModule } from './population/population.module';
+import { KnowledgeModule } from './knowledge/knowledge.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule, GovernoratesModule],
+  imports: [
+    PrismaModule,
+    AuthModule,
+    GovernoratesModule,
+    VillagesModule,
+    PopulationModule,
+    KnowledgeModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

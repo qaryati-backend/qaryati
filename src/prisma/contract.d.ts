@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'1848004f385f5665c19c815797c9363d272afbe04c6b3e84e103d8e57ded04eb'>;
+  StorageHashBase<'8daf9c04f506c0c1572f45c7d9f361ac074a9298450eb28f97eb21fb646dfa9f'>;
 export type ExecutionHash =
-  ExecutionHashBase<'b26db4a3e0c354278e86ce3075977a423c9f746ceec28d7d052fc69ff190849b'>;
+  ExecutionHashBase<'1abfde105aff07db17361c2bfb28cfad0c8bef8faecc3958d027ea5c73c064ba'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -252,6 +252,26 @@ export type FieldOutputTypes = {
       readonly nameEn: CodecTypes['pg/text@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly KnowledgeRecord: {
+      readonly category: CodecTypes['pg/text@1']['output'] | null;
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly datePrecision: CodecTypes['pg/text@1']['output'] | null;
+      readonly deletedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly description: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly kind: CodecTypes['pg/text@1']['output'];
+      readonly latitude: CodecTypes['pg/float8@1']['output'] | null;
+      readonly longitude: CodecTypes['pg/float8@1']['output'] | null;
+      readonly sourceId: CodecTypes['pg/int4@1']['output'];
+      readonly status: 'DRAFT' | 'VERIFIED';
+      readonly title: CodecTypes['pg/text@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly verifiedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly verifiedById: CodecTypes['pg/int4@1']['output'] | null;
+      readonly version: CodecTypes['pg/int4@1']['output'];
+      readonly villageId: CodecTypes['pg/int4@1']['output'];
+      readonly year: CodecTypes['pg/int4@1']['output'] | null;
+    };
     readonly PopulationRecord: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly deletedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
@@ -314,6 +334,18 @@ export type FieldOutputTypes = {
       readonly language: CodecTypes['pg/text@1']['output'] | null;
       readonly name: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly villageId: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly VillageReference: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly evidence: CodecTypes['pg/json@1']['output'];
+      readonly externalCode: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly importedById: CodecTypes['pg/int4@1']['output'];
+      readonly provider: CodecTypes['pg/text@1']['output'];
+      readonly referenceYear: CodecTypes['pg/int4@1']['output'];
+      readonly sourceId: CodecTypes['pg/int4@1']['output'];
+      readonly sourceType: CodecTypes['pg/text@1']['output'];
       readonly villageId: CodecTypes['pg/int4@1']['output'];
     };
   };
@@ -338,6 +370,26 @@ export type FieldInputTypes = {
       readonly nameEn: CodecTypes['pg/text@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
+    readonly KnowledgeRecord: {
+      readonly category: CodecTypes['pg/text@1']['input'] | null;
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly datePrecision: CodecTypes['pg/text@1']['input'] | null;
+      readonly deletedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly description: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly kind: CodecTypes['pg/text@1']['input'];
+      readonly latitude: CodecTypes['pg/float8@1']['input'] | null;
+      readonly longitude: CodecTypes['pg/float8@1']['input'] | null;
+      readonly sourceId: CodecTypes['pg/int4@1']['input'];
+      readonly status: 'DRAFT' | 'VERIFIED';
+      readonly title: CodecTypes['pg/text@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly verifiedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly verifiedById: CodecTypes['pg/int4@1']['input'] | null;
+      readonly version: CodecTypes['pg/int4@1']['input'];
+      readonly villageId: CodecTypes['pg/int4@1']['input'];
+      readonly year: CodecTypes['pg/int4@1']['input'] | null;
+    };
     readonly PopulationRecord: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly deletedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
@@ -402,6 +454,18 @@ export type FieldInputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly villageId: CodecTypes['pg/int4@1']['input'];
     };
+    readonly VillageReference: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly evidence: CodecTypes['pg/json@1']['input'];
+      readonly externalCode: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly importedById: CodecTypes['pg/int4@1']['input'];
+      readonly provider: CodecTypes['pg/text@1']['input'];
+      readonly referenceYear: CodecTypes['pg/int4@1']['input'];
+      readonly sourceId: CodecTypes['pg/int4@1']['input'];
+      readonly sourceType: CodecTypes['pg/text@1']['input'];
+      readonly villageId: CodecTypes['pg/int4@1']['input'];
+    };
   };
 };
 export type StorageColumnTypes = {
@@ -423,6 +487,26 @@ export type StorageColumnTypes = {
       readonly nameAr: CodecTypes['pg/text@1']['output'];
       readonly nameEn: CodecTypes['pg/text@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
+    readonly KnowledgeRecord: {
+      readonly category: CodecTypes['pg/text@1']['output'] | null;
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly datePrecision: CodecTypes['pg/text@1']['output'] | null;
+      readonly deletedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly description: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly kind: CodecTypes['pg/text@1']['output'];
+      readonly latitude: CodecTypes['pg/float8@1']['output'] | null;
+      readonly longitude: CodecTypes['pg/float8@1']['output'] | null;
+      readonly sourceId: CodecTypes['pg/int4@1']['output'];
+      readonly status: 'DRAFT' | 'VERIFIED';
+      readonly title: CodecTypes['pg/text@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly verifiedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly verifiedById: CodecTypes['pg/int4@1']['output'] | null;
+      readonly version: CodecTypes['pg/int4@1']['output'];
+      readonly villageId: CodecTypes['pg/int4@1']['output'];
+      readonly year: CodecTypes['pg/int4@1']['output'] | null;
     };
     readonly PopulationRecord: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -488,6 +572,18 @@ export type StorageColumnTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly villageId: CodecTypes['pg/int4@1']['output'];
     };
+    readonly VillageReference: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly evidence: CodecTypes['pg/json@1']['output'];
+      readonly externalCode: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly importedById: CodecTypes['pg/int4@1']['output'];
+      readonly provider: CodecTypes['pg/text@1']['output'];
+      readonly referenceYear: CodecTypes['pg/int4@1']['output'];
+      readonly sourceId: CodecTypes['pg/int4@1']['output'];
+      readonly sourceType: CodecTypes['pg/text@1']['output'];
+      readonly villageId: CodecTypes['pg/int4@1']['output'];
+    };
   };
 };
 export type StorageColumnInputTypes = {
@@ -509,6 +605,26 @@ export type StorageColumnInputTypes = {
       readonly nameAr: CodecTypes['pg/text@1']['input'];
       readonly nameEn: CodecTypes['pg/text@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly KnowledgeRecord: {
+      readonly category: CodecTypes['pg/text@1']['input'] | null;
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly datePrecision: CodecTypes['pg/text@1']['input'] | null;
+      readonly deletedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly description: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly kind: CodecTypes['pg/text@1']['input'];
+      readonly latitude: CodecTypes['pg/float8@1']['input'] | null;
+      readonly longitude: CodecTypes['pg/float8@1']['input'] | null;
+      readonly sourceId: CodecTypes['pg/int4@1']['input'];
+      readonly status: 'DRAFT' | 'VERIFIED';
+      readonly title: CodecTypes['pg/text@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly verifiedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly verifiedById: CodecTypes['pg/int4@1']['input'] | null;
+      readonly version: CodecTypes['pg/int4@1']['input'];
+      readonly villageId: CodecTypes['pg/int4@1']['input'];
+      readonly year: CodecTypes['pg/int4@1']['input'] | null;
     };
     readonly PopulationRecord: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -572,6 +688,18 @@ export type StorageColumnInputTypes = {
       readonly language: CodecTypes['pg/text@1']['input'] | null;
       readonly name: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly villageId: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly VillageReference: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly evidence: CodecTypes['pg/json@1']['input'];
+      readonly externalCode: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly importedById: CodecTypes['pg/int4@1']['input'];
+      readonly provider: CodecTypes['pg/text@1']['input'];
+      readonly referenceYear: CodecTypes['pg/int4@1']['input'];
+      readonly sourceId: CodecTypes['pg/int4@1']['input'];
+      readonly sourceType: CodecTypes['pg/text@1']['input'];
       readonly villageId: CodecTypes['pg/int4@1']['input'];
     };
   };
@@ -598,6 +726,30 @@ export namespace Models {
     nameEn: CodecTypes['pg/text@1']['output'] | null;
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     readonly [RelationKeys]?: never;
+  };
+  export type public_KnowledgeRecord = {
+    category: CodecTypes['pg/text@1']['output'] | null;
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    datePrecision: CodecTypes['pg/text@1']['output'] | null;
+    deletedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+    description: CodecTypes['pg/text@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    kind: CodecTypes['pg/text@1']['output'];
+    latitude: CodecTypes['pg/float8@1']['output'] | null;
+    longitude: CodecTypes['pg/float8@1']['output'] | null;
+    sourceId: CodecTypes['pg/int4@1']['output'];
+    status: 'DRAFT' | 'VERIFIED';
+    title: CodecTypes['pg/text@1']['output'];
+    updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    verifiedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+    verifiedById: CodecTypes['pg/int4@1']['output'] | null;
+    version: CodecTypes['pg/int4@1']['output'];
+    villageId: CodecTypes['pg/int4@1']['output'];
+    year: CodecTypes['pg/int4@1']['output'] | null;
+    source: public_Source;
+    verifiedBy: public_User | null;
+    village: public_Village;
+    readonly [RelationKeys]?: 'source' | 'verifiedBy' | 'village';
   };
   export type public_PopulationRecord = {
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -674,17 +826,35 @@ export namespace Models {
     village: public_Village;
     readonly [RelationKeys]?: 'village';
   };
+  export type public_VillageReference = {
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    evidence: CodecTypes['pg/json@1']['output'];
+    externalCode: CodecTypes['pg/text@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    importedById: CodecTypes['pg/int4@1']['output'];
+    provider: CodecTypes['pg/text@1']['output'];
+    referenceYear: CodecTypes['pg/int4@1']['output'];
+    sourceId: CodecTypes['pg/int4@1']['output'];
+    sourceType: CodecTypes['pg/text@1']['output'];
+    villageId: CodecTypes['pg/int4@1']['output'];
+    importedBy: public_User;
+    source: public_Source;
+    village: public_Village;
+    readonly [RelationKeys]?: 'importedBy' | 'source' | 'village';
+  };
 }
 
 export declare const models: {
   public: {
     AuditLog: Models.public_AuditLog;
     Governorate: Models.public_Governorate;
+    KnowledgeRecord: Models.public_KnowledgeRecord;
     PopulationRecord: Models.public_PopulationRecord;
     Source: Models.public_Source;
     User: Models.public_User;
     Village: Models.public_Village;
     VillageName: Models.public_VillageName;
+    VillageReference: Models.public_VillageReference;
   };
 };
 
@@ -841,6 +1011,197 @@ type ContractBase = Omit<
               uniques: readonly [{ readonly columns: readonly ['nameAr'] }];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+            readonly KnowledgeRecord: {
+              columns: {
+                readonly category: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly datePrecision: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly kind: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly latitude: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly longitude: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sourceId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'DRAFT'>;
+                  };
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly verifiedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly verifiedById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                  readonly many: false;
+                };
+                readonly villageId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly year: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'KnowledgeRecord_sourceId_idx_d92a2571';
+                  readonly prefix: 'KnowledgeRecord_sourceId_idx';
+                  readonly columns: readonly ['sourceId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'KnowledgeRecord_verifiedById_idx_dfd74b37';
+                  readonly prefix: 'KnowledgeRecord_verifiedById_idx';
+                  readonly columns: readonly ['verifiedById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'KnowledgeRecord_villageId_idx_1a08682c';
+                  readonly prefix: 'KnowledgeRecord_villageId_idx';
+                  readonly columns: readonly ['villageId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'KnowledgeRecord_villageId_kind_status_id_idx_41b2b280';
+                  readonly prefix: 'KnowledgeRecord_villageId_kind_status_id_idx';
+                  readonly columns: readonly ['villageId', 'kind', 'status', 'id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'KnowledgeRecord';
+                    readonly columns: readonly ['villageId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Village';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'KnowledgeRecord';
+                    readonly columns: readonly ['sourceId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Source';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'KnowledgeRecord';
+                    readonly columns: readonly ['verifiedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly PopulationRecord: {
               columns: {
@@ -1384,6 +1745,138 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly VillageReference: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly evidence: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly externalCode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly importedById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly provider: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly referenceYear: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sourceId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sourceType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly villageId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['provider', 'externalCode'] },
+                { readonly columns: readonly ['provider', 'villageId'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'VillageReference_importedById_idx_24dd5930';
+                  readonly prefix: 'VillageReference_importedById_idx';
+                  readonly columns: readonly ['importedById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'VillageReference_sourceId_idx_d92a2571';
+                  readonly prefix: 'VillageReference_sourceId_idx';
+                  readonly columns: readonly ['sourceId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'VillageReference_villageId_idx_1a08682c';
+                  readonly prefix: 'VillageReference_villageId_idx';
+                  readonly columns: readonly ['villageId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'VillageReference';
+                    readonly columns: readonly ['villageId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Village';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'VillageReference';
+                    readonly columns: readonly ['sourceId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Source';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'VillageReference';
+                    readonly columns: readonly ['importedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
           };
           readonly valueSet: {
             readonly AuditAction: {
@@ -1418,6 +1911,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Governorate';
     };
+    readonly KnowledgeRecord: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'KnowledgeRecord';
+    };
     readonly PopulationRecord: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'PopulationRecord';
@@ -1428,6 +1925,10 @@ type ContractBase = Omit<
     readonly VillageName: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'VillageName';
+    };
+    readonly VillageReference: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'VillageReference';
     };
   };
   readonly domain: {
@@ -1542,6 +2043,153 @@ type ContractBase = Omit<
                 readonly nameAr: { readonly column: 'nameAr' };
                 readonly nameEn: { readonly column: 'nameEn' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly KnowledgeRecord: {
+            readonly fields: {
+              readonly category: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly datePrecision: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly description: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly kind: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly latitude: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly longitude: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly sourceId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly verifiedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly verifiedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly villageId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly year: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly source: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Source';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['sourceId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly verifiedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['verifiedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly village: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Village';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['villageId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'KnowledgeRecord';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly category: { readonly column: 'category' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly datePrecision: { readonly column: 'datePrecision' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly description: { readonly column: 'description' };
+                readonly id: { readonly column: 'id' };
+                readonly kind: { readonly column: 'kind' };
+                readonly latitude: { readonly column: 'latitude' };
+                readonly longitude: { readonly column: 'longitude' };
+                readonly sourceId: { readonly column: 'sourceId' };
+                readonly status: { readonly column: 'status' };
+                readonly title: { readonly column: 'title' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly verifiedAt: { readonly column: 'verifiedAt' };
+                readonly verifiedById: { readonly column: 'verifiedById' };
+                readonly version: { readonly column: 'version' };
+                readonly villageId: { readonly column: 'villageId' };
+                readonly year: { readonly column: 'year' };
               };
             };
           };
@@ -1984,6 +2632,104 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly VillageReference: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly evidence: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly externalCode: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly importedById: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly provider: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly referenceYear: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly sourceId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly sourceType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly villageId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly importedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['importedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly source: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Source';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['sourceId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly village: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Village';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['villageId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'VillageReference';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly evidence: { readonly column: 'evidence' };
+                readonly externalCode: { readonly column: 'externalCode' };
+                readonly id: { readonly column: 'id' };
+                readonly importedById: { readonly column: 'importedById' };
+                readonly provider: { readonly column: 'provider' };
+                readonly referenceYear: { readonly column: 'referenceYear' };
+                readonly sourceId: { readonly column: 'sourceId' };
+                readonly sourceType: { readonly column: 'sourceType' };
+                readonly villageId: { readonly column: 'villageId' };
+              };
+            };
+          };
         };
         readonly enum: {
           readonly AuditAction: {
@@ -2060,6 +2806,15 @@ type ContractBase = Omit<
           readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'Governorate';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'KnowledgeRecord';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

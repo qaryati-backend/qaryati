@@ -31,13 +31,21 @@ export class AuthGuard implements CanActivate {
     );
     if (!match) throw new UnauthorizedException('Bearer token required');
     let id: number;
+    let version: string;
     try {
       const payload = await this.jwt.verifyAsync<{
         sub?: string;
         exp?: number;
+        credentialVersion?: string;
       }>(match[1]);
       if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp))
         throw new Error('Expiry required');
+      if (
+        typeof payload.credentialVersion !== 'string' ||
+        !/^[a-f0-9]{64}$/.test(payload.credentialVersion)
+      )
+        throw new Error('Credential version required');
+      version = payload.credentialVersion;
       if (typeof payload.sub !== 'string' || !/^[1-9]\d*$/.test(payload.sub))
         throw new Error('Invalid subject');
       id = Number(payload.sub);
@@ -46,7 +54,7 @@ export class AuthGuard implements CanActivate {
     } catch {
       throw new UnauthorizedException('Invalid or expired access token');
     }
-    request.user = await this.auth.findActiveUser(id);
+    request.user = await this.auth.findActiveUser(id, version);
     const roles = this.reflector.getAllAndOverride<Role[]>(ROLES, targets);
     if (roles && !roles.includes(request.user.role))
       throw new ForbiddenException('Insufficient permissions');

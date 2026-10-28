@@ -25,7 +25,11 @@
     "migration:status": "prisma migration status",
     "db:migrate": "prisma db migrate",
     "db:verify": "prisma db verify",
-    "auth:bootstrap": "powershell -NoProfile -File scripts/bootstrap-admin.ps1"
+    "auth:bootstrap": "powershell -NoProfile -File scripts/bootstrap-admin.ps1",
+    "db:seed:governorates": "tsx scripts/seed-governorates.mts",
+    "auth:reset-password": "powershell -NoProfile -File scripts/reset-admin-password.ps1",
+    "data:preview:localities": "tsx scripts/show-locality-preview.mts",
+    "db:import:localities": "tsx scripts/import-localities.mts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

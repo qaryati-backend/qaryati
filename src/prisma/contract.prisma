@@ -140,6 +140,61 @@ model PopulationRecord {
   @@check(expression: "(status = 'DRAFT' AND \"verifiedById\" IS NULL AND \"verifiedAt\" IS NULL) OR (status = 'VERIFIED' AND \"verifiedById\" IS NOT NULL AND \"verifiedAt\" IS NOT NULL)", name: "population_verification_consistent")
 }
 
+model VillageReference {
+  id            Int @id @default(autoincrement())
+  provider      String
+  externalCode  String
+  villageId     Int
+  village       Village @relation(fields: [villageId], references: [id], onDelete: Restrict)
+  sourceId      Int
+  source        Source @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+  sourceType    String
+  referenceYear Int
+  evidence      Json
+  importedById  Int
+  importedBy    User @relation(fields: [importedById], references: [id], onDelete: Restrict)
+  createdAt     TimestamptzString @default(now())
+
+  @@unique([provider, externalCode])
+  @@unique([provider, villageId])
+  @@index([sourceId])
+  @@index([importedById])
+  @@check(expression: "length(btrim(provider)) > 0 AND \"externalCode\" ~ '^[0-9]{6}$'", name: "village_reference_identity_valid")
+  @@check(expression: "\"sourceType\" = 'RURAL' AND \"referenceYear\" > 0", name: "village_reference_classification_valid")
+}
+
+model KnowledgeRecord {
+  id            Int @id @default(autoincrement())
+  villageId     Int
+  village       Village @relation(fields: [villageId], references: [id], onDelete: Restrict)
+  sourceId      Int
+  source        Source @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+  kind          String
+  title         String
+  description   String
+  category      String?
+  year          Int?
+  datePrecision String?
+  latitude      Float?
+  longitude     Float?
+  status        VerificationStatus @default(DRAFT)
+  verifiedById  Int?
+  verifiedBy    User? @relation(fields: [verifiedById], references: [id], onDelete: Restrict)
+  verifiedAt    TimestamptzString?
+  version       Int @default(1)
+  deletedAt     TimestamptzString?
+  createdAt     TimestamptzString @default(now())
+  updatedAt     temporal.updatedAtString()
+
+  @@index([villageId, kind, status, id])
+  @@index([sourceId])
+  @@index([verifiedById])
+  @@check(expression: "kind IN ('history', 'landmarks', 'heritage', 'economy', 'facilities') AND length(btrim(title)) > 0 AND length(btrim(description)) > 0", name: "knowledge_identity_valid")
+  @@check(expression: "(kind = 'history' AND \"datePrecision\" IS NOT NULL AND category IS NULL AND latitude IS NULL AND longitude IS NULL AND ((\"datePrecision\" = 'UNKNOWN' AND year IS NULL) OR (\"datePrecision\" = 'YEAR' AND year IS NOT NULL AND year <> 0))) OR (kind = 'landmarks' AND year IS NULL AND \"datePrecision\" IS NULL AND category IS NOT NULL AND category IN ('RELIGIOUS', 'ARCHAEOLOGICAL', 'HISTORIC_BUILDING', 'NATURAL', 'OTHER')) OR (kind = 'heritage' AND year IS NULL AND \"datePrecision\" IS NULL AND latitude IS NULL AND longitude IS NULL AND category IS NOT NULL AND category IN ('CRAFT', 'FOOD', 'TRADITION', 'AGRICULTURAL_PRACTICE', 'OTHER')) OR (kind = 'economy' AND year IS NULL AND \"datePrecision\" IS NULL AND latitude IS NULL AND longitude IS NULL AND category IS NOT NULL AND category IN ('CROP', 'LIVESTOCK', 'CRAFT', 'INDUSTRY', 'TRADE', 'SERVICE', 'OTHER')) OR (kind = 'facilities' AND year IS NULL AND \"datePrecision\" IS NULL AND category IS NOT NULL AND category IN ('SCHOOL', 'CLINIC', 'LIBRARY', 'COMMUNITY_CENTER', 'PARK', 'SPORTS', 'OTHER'))", name: "knowledge_kind_fields_valid")
+  @@check(expression: "(latitude IS NULL AND longitude IS NULL) OR (latitude IS NOT NULL AND longitude IS NOT NULL AND latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180)", name: "knowledge_coordinates_valid")
+  @@check(expression: "version > 0 AND ((status = 'DRAFT' AND \"verifiedById\" IS NULL AND \"verifiedAt\" IS NULL) OR (status = 'VERIFIED' AND \"verifiedById\" IS NOT NULL AND \"verifiedAt\" IS NOT NULL))", name: "knowledge_review_valid")
+}
+
 model AuditLog {
   id         Int @id @default(autoincrement())
   actorId    Int

@@ -68,3 +68,7 @@ dist/
 
 # Environment secrets
 .env
+
+# Python data-preparation caches
+__pycache__/
+*.pyc

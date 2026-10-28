@@ -1,0 +1,116 @@
+/** Versioned names-only snapshot. Survey counts are deliberately not imported. */
+export const GOVERNORATE_REFERENCE = {
+  id: 'pcbs-governorates-2026-10-28',
+  publisher: 'Palestinian Central Bureau of Statistics (PCBS)',
+  checkedAt: '2026-10-28',
+  sources: [
+    'https://microdata.pcbs.gov.ps/PCBS-Metadata-ar-v5.2/index.php/catalog/715/variable/F3/V152?name=M1',
+    'https://microdata.pcbs.gov.ps/PCBS-Metadata-en-v5.2/index.php/catalog/661/variable/F1/V2?name=Gov',
+  ],
+} as const;
+
+export const GOVERNORATE_NAMES = [
+  { code: '01', nameAr: 'جنين', nameEn: 'Jenin', aliasesAr: [], aliasesEn: [] },
+  {
+    code: '05',
+    nameAr: 'طوباس والأغوار الشمالية',
+    nameEn: 'Tubas & Northern Valleys',
+    aliasesAr: ['طوباس', 'طوباس والاغوار الشمالية'],
+    aliasesEn: ['Tubas', 'Tubas and Northern Valleys'],
+  },
+  {
+    code: '10',
+    nameAr: 'طولكرم',
+    nameEn: 'Tulkarm',
+    aliasesAr: [],
+    aliasesEn: ['Tulkarem'],
+  },
+  {
+    code: '15',
+    nameAr: 'نابلس',
+    nameEn: 'Nablus',
+    aliasesAr: [],
+    aliasesEn: [],
+  },
+  {
+    code: '20',
+    nameAr: 'قلقيلية',
+    nameEn: 'Qalqilya',
+    aliasesAr: [],
+    aliasesEn: ['Qalqiliya'],
+  },
+  {
+    code: '25',
+    nameAr: 'سلفيت',
+    nameEn: 'Salfit',
+    aliasesAr: [],
+    aliasesEn: [],
+  },
+  {
+    code: '30',
+    nameAr: 'رام الله والبيرة',
+    nameEn: 'Ramallah and Al Bireh',
+    aliasesAr: [],
+    aliasesEn: [
+      'Ramallah & Al-Bireh',
+      'Ramallah & Al Bireh',
+      'Ramallah and Al-Bireh',
+      'Ramallah',
+    ],
+  },
+  {
+    code: '35',
+    nameAr: 'أريحا والأغوار',
+    nameEn: 'Jericho and Al Aghwar',
+    aliasesAr: ['أريحا', 'اريحا', 'اريحا والاغوار'],
+    aliasesEn: [
+      'Jericho',
+      'Jericho & Al Aghwar',
+      'Jericho and the Jordan Valley',
+    ],
+  },
+  {
+    code: '40',
+    nameAr: 'القدس',
+    nameEn: 'Jerusalem',
+    aliasesAr: [],
+    aliasesEn: ['Al Quds'],
+  },
+  {
+    code: '45',
+    nameAr: 'بيت لحم',
+    nameEn: 'Bethlehem',
+    aliasesAr: [],
+    aliasesEn: [],
+  },
+  {
+    code: '50',
+    nameAr: 'الخليل',
+    nameEn: 'Hebron',
+    aliasesAr: [],
+    aliasesEn: ['Al Khalil'],
+  },
+  {
+    code: '55',
+    nameAr: 'شمال غزة',
+    nameEn: 'North Gaza',
+    aliasesAr: [],
+    aliasesEn: ['Gaza North'],
+  },
+  { code: '60', nameAr: 'غزة', nameEn: 'Gaza', aliasesAr: [], aliasesEn: [] },
+  {
+    code: '65',
+    nameAr: 'دير البلح',
+    nameEn: 'Deir Al-Balah',
+    aliasesAr: [],
+    aliasesEn: ['Deir Al Balah'],
+  },
+  {
+    code: '70',
+    nameAr: 'خانيونس',
+    nameEn: 'Khan Yunis',
+    aliasesAr: ['خان يونس'],
+    aliasesEn: ['Khan Younis', 'Khan Younes'],
+  },
+  { code: '75', nameAr: 'رفح', nameEn: 'Rafah', aliasesAr: [], aliasesEn: [] },
+] as const;

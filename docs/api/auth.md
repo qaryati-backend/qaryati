@@ -17,7 +17,17 @@ The Windows bootstrap command prompts for an email and a hidden password (12-128
 
 For other environments, run `node --experimental-strip-types scripts/bootstrap-admin.ts` with BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD supplied through a secure environment. Do not commit them or include passwords in command arguments. A PostgreSQL advisory transaction lock serializes concurrent bootstrap attempts.
 
-## Endpoints
+## Local administrator password recovery
+
+Run `npm run auth:reset-password` from the inner project directory with Docker PostgreSQL running. Enter the existing administrator email, then a new password (12-128 characters) twice. Password input is hidden. The command does not require the old password because it is a local operator recovery command with database access, not a public reset API.
+
+It resets only an existing active administrator, preserves the account ID, email, role and domain records, and commits the salted password hash and a secret-free audit entry together. It creates no new account and does not reactivate disabled accounts or promote users. The audit explicitly identifies operator-local-recovery mode. Missing accounts, non-admin targets, mismatched confirmation or invalid password length fail without changes.
+
+The password is not saved to a plaintext file or logs. The PowerShell helper clears its temporary environment values after the command. Save the new password in your own password manager. The actual account password changes only when the operator completes this command; preparing or testing the tool does not reset a real user's password.
+
+Access tokens are bound to a one-way fingerprint of the current salted password hash. Every protected request checks it against the database. Resetting the password invalidates previously issued tokens. Tokens issued before this fingerprint check was introduced also require a fresh sign-in.
+
+## HTTP endpoints
 
 | Method and path | Access | Request | Successful response |
 | --- | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Qaryati database design
 
-Status: the initial seven entities are implemented in `src/prisma/contract.prisma`. The baseline migration was applied to local PostgreSQL and full schema verification passed on 2026-10-14. Supporting entities remain proposed. See `setup.md` for commands and remaining application rules.
+Status: nine entities are implemented in `src/prisma/contract.prisma`, including VillageReference and KnowledgeRecord. Source/population/history/landmark/heritage/economy/facility APIs and review are implemented as of 2026-10-28; nearby relations remain proposed. Economy/facilities extend KnowledgeRecord with constrained kinds instead of separate proposed tables. See `setup.md` for commands and remaining application rules.
 
 ## Approach
 
@@ -14,19 +14,16 @@ erDiagram
     Village ||--o{ VillageName : has
     Village ||--o{ PopulationRecord : has
     Source ||--o{ PopulationRecord : supports
-    Village ||--o{ HistoricalEvent : has
-    Source ||--o{ HistoricalEvent : supports
-    Village ||--o{ Landmark : has
-    Source o|--o{ Landmark : supports
-    Village ||--o{ HeritageItem : has
-    Source o|--o{ HeritageItem : supports
-    Village ||--o{ EconomicActivity : has
-    Village ||--o{ Facility : has
+    Village ||--o{ VillageReference : identified_by
+    Source ||--o{ VillageReference : supports_identity
+    User ||--o{ VillageReference : imports
+    Village ||--o{ KnowledgeRecord : has
+    Source ||--o{ KnowledgeRecord : supports
     Village ||--o{ VillageRelation : origin
     Village ||--o{ VillageRelation : destination
     User ||--o{ AuditLog : performs
     User o|--o{ PopulationRecord : verifies
-    User o|--o{ HistoricalEvent : verifies
+    User o|--o{ KnowledgeRecord : verifies
     Source o|--o{ Village : supports_overview
 ```
 
@@ -40,6 +37,8 @@ erDiagram
 | User | id, email (unique, normalized), passwordHash, displayName, role (ADMIN, EDITOR, REVIEWER), isActive. |
 | Source | id, title, publisher?, url?, publicationYear?, accessedAt?, referenceText?. Store bibliographic information even when no URL exists. |
 | PopulationRecord | id, villageId, sourceId, population, referenceYear, notes?, status (DRAFT, VERIFIED), verifiedById?, verifiedAt?, version, deletedAt?. |
+| VillageReference | id, provider/externalCode, villageId, sourceId, classification/year, import actor/time and evidence. |
+| KnowledgeRecord | id, villageId, sourceId, kind (history/landmarks/heritage/economy/facilities), title, description, category?, year?, datePrecision?, latitude?, longitude?, status, verifiedById?, verifiedAt?, version, deletedAt?. CHECK constraints restrict fields by collection. |
 | AuditLog | id, actorId, action, entityType, entityId, before?, after?, requestId?, createdAt. Append-only history; entityType/entityId identify records across tables and are not a generic foreign key. |
 
 Question marks mean nullable fields. AuditLog has no updatedAt because existing entries must not be edited.
@@ -48,11 +47,6 @@ Question marks mean nullable fields. AuditLog has no updatedAt because existing 
 
 | Entity | Fields and purpose |
 | --- | --- |
-| HistoricalEvent | id, villageId, sourceId, title, description, year?, datePrecision (UNKNOWN, YEAR), status, verifiedById?, verifiedAt?, version, deletedAt?. Avoid invented exact dates for approximate historical events. |
-| Landmark | id, villageId, sourceId?, name, type, description?, latitude?, longitude?. |
-| HeritageItem | id, villageId, sourceId?, name, category (craft, food, tradition, agricultural practice, other), description. |
-| EconomicActivity | id, villageId, name, category (crop, craft, industry, other), description?. |
-| Facility | id, villageId, name, type (school, clinic, library, community center, park, sports, other), description?, latitude?, longitude?. |
 | VillageRelation | id, villageId, relatedVillageId, relationType (nearby). Store a nearby-village pair once with villageId < relatedVillageId. Nearby cities not modeled as villages can be described in locationDescription initially. |
 
 ## Validation and consistency
@@ -62,9 +56,9 @@ Question marks mean nullable fields. AuditLog has no updatedAt because existing 
 - Population is a nonnegative integer. referenceYear is a positive integer no later than the current year for the historical-record scope. Every population record requires a source.
 - Active population records are unique by village, referenceYear and source. Different sources may report different values for the same year: keep both, identify the source and show their verification state. Reject duplicate records from the same source with a conflict response.
 - Historical events require a source. A historical overview requires overviewSourceId when populated. If naming-origin information lacks a reliable source, leave it absent until a citation model for that information is added.
-- HistoricalEvent.year is required when datePrecision is YEAR and absent when it is UNKNOWN. A year can be negative for BCE, but zero is invalid.
+- KnowledgeRecord history year is required when datePrecision is YEAR and absent when UNKNOWN; datePrecision cannot be null for history. Negative years denote BCE; zero/future years are invalid. Landmarks/heritage use constrained categories and require sources. The earlier separate HistoricalEvent/Landmark/HeritageItem sketch is superseded by ADR 005.
 - Village names must be unique by village, name and kind. Nearby relationships cannot reference the same village twice.
-- PopulationRecord and HistoricalEvent verification requires verifiedById and verifiedAt together. Editing content or its source resets verification to DRAFT and clears those fields.
+- PopulationRecord and KnowledgeRecord verification requires verifiedById and verifiedAt together. Editing content or its source resets verification to DRAFT and clears those fields.
 - Updates to versioned records require the client's expected version; stale writes return a conflict instead of overwriting another person's changes.
 - Save each important create, update, verify or removal operation and its audit entry in one database transaction. Audit snapshots exclude password hashes, credentials and tokens.
 - Use soft deletion for villages, population records and historical events. Default queries exclude removed records. Reject writes to children of a removed village. Retain referenced sources and deactivate users instead of deleting identities needed by audit records.

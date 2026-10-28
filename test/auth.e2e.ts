@@ -4,6 +4,10 @@ import { randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { NestFactory } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
+import { testVillages } from './villages.scenarios';
+import { testLocalityImport } from './locality-import.scenarios';
+import { testPopulation } from './population.scenarios';
+import { testKnowledge } from './knowledge.scenarios';
 
 async function main() {
   if (
@@ -12,6 +16,15 @@ async function main() {
   ) {
     throw new Error(
       'Set TEST_DATABASE_URL to a separate, migrated test database',
+    );
+  }
+  // Different credentials/query strings must not disguise the application DB as a test DB.
+  if (
+    new URL(process.env.TEST_DATABASE_URL).pathname ===
+    new URL(process.env.DATABASE_URL!).pathname
+  ) {
+    throw new Error(
+      'TEST_DATABASE_URL must use a different database name, not only different credentials or query parameters',
     );
   }
   process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
@@ -254,6 +267,102 @@ async function main() {
       }).first(),
       null,
     );
+    // Reference import: preserve manual data, preview without writes, serialize repeats.
+    const { seedGovernorates } =
+      await import('../dist/governorates/seed-governorates.js');
+    const { GOVERNORATE_REFERENCE } =
+      await import('../dist/governorates/governorates.reference.js');
+    const existingTubas = await db.orm.public.Governorate.create({
+      nameAr: 'طوباس',
+      nameEn: 'Manual translation',
+    });
+    governorateIds.push(existingTubas.id);
+    const existingNablus = await db.orm.public.Governorate.create({
+      nameAr: 'نابلس',
+      nameEn: null,
+    });
+    governorateIds.push(existingNablus.id);
+    const beforePreview = await db.orm.public.Governorate.orderBy((row) =>
+      row.id.asc(),
+    ).all();
+    const preview = await seedGovernorates(db, admin.id);
+    assert.equal(preview.mode, 'preview');
+    assert.equal(preview.added.length, 0);
+    assert.equal(preview.planned.length, 14);
+    assert.equal(preview.preserved.length, 2);
+    assert.deepEqual(
+      await db.orm.public.Governorate.orderBy((row) => row.id.asc()).all(),
+      beforePreview,
+    );
+    await assert.rejects(seedGovernorates(db, editor.id, true));
+    await assert.rejects(seedGovernorates(db, -1, true));
+    const imports = await Promise.all([
+      seedGovernorates(db, admin.id, true),
+      seedGovernorates(db, admin.id, true),
+    ]);
+    for (const imported of imports)
+      governorateIds.push(...imported.added.map((record) => record.id));
+    assert.deepEqual(
+      imports.map((imported) => imported.added.length).sort((a, b) => a - b),
+      [0, 14],
+    );
+    assert.equal(
+      (await db.orm.public.Governorate.first({ id: existingTubas.id }))?.nameEn,
+      'Manual translation',
+    );
+    assert.equal(
+      (await db.orm.public.Governorate.first({ id: existingNablus.id }))
+        ?.nameEn,
+      null,
+    );
+    assert.equal(
+      (await db.orm.public.Governorate.first({ id: savedA.id }))?.nameAr,
+      governorateA.nameAr,
+    );
+    for (const imported of imports) {
+      for (const record of imported.added) {
+        const auditEntry = await db.orm.public.AuditLog.where({
+          entityType: 'Governorate',
+          entityId: record.id,
+        }).first();
+        assert.ok(auditEntry && auditEntry.actorId === admin.id);
+        assert.ok(
+          JSON.stringify(auditEntry.after).includes(GOVERNORATE_REFERENCE.id),
+        );
+        assert.ok(
+          JSON.stringify(auditEntry.after).includes(
+            GOVERNORATE_REFERENCE.sources[0],
+          ),
+        );
+      }
+    }
+    const repeatImport = await seedGovernorates(db, admin.id, true);
+    assert.equal(repeatImport.added.length, 0);
+    assert.equal(repeatImport.preserved.length, 16);
+    const operatorPreview = spawnSync(
+      process.execPath,
+      ['node_modules/tsx/dist/cli.mjs', 'scripts/seed-governorates.mts'],
+      {
+        env: { ...process.env, SEED_ADMIN_EMAIL: admin.email },
+        encoding: 'utf8',
+      },
+    );
+    assert.equal(operatorPreview.status, 0, operatorPreview.stderr);
+    assert.equal(JSON.parse(operatorPreview.stdout).mode, 'preview');
+    const unauthorizedImport = spawnSync(
+      process.execPath,
+      [
+        'node_modules/tsx/dist/cli.mjs',
+        'scripts/seed-governorates.mts',
+        '--apply',
+      ],
+      {
+        env: { ...process.env, SEED_ADMIN_EMAIL: editor.email },
+        encoding: 'utf8',
+      },
+    );
+    assert.equal(unauthorizedImport.status, 1);
+    await testLocalityImport(app, db, admin.id, editor.id);
     const me = await call('/me', 200, undefined, editorLogin.accessToken);
     assert.equal(me.role, 'EDITOR');
     const newUser = {
@@ -285,6 +394,41 @@ async function main() {
     assert.ok(audit && audit.actorId === admin.id);
     assert.ok(!JSON.stringify(audit).includes(password));
 
+    const { AuthService: VillageAuthService } =
+      await import('../dist/auth/auth.service.js');
+    const reviewerLogin = await app
+      .get(VillageAuthService)
+      .login({ email: newUser.email, password });
+    await testVillages({
+      app,
+      client: db,
+      adminId: admin.id,
+      adminToken: adminLogin.accessToken,
+      editorToken: editorLogin.accessToken,
+      reviewerToken: reviewerLogin.accessToken,
+      governorates: [savedA.id, savedB.id],
+      prefix,
+    });
+    await testPopulation({
+      app,
+      client: db,
+      adminId: admin.id,
+      adminToken: adminLogin.accessToken,
+      editorToken: editorLogin.accessToken,
+      reviewerToken: reviewerLogin.accessToken,
+      governorateId: savedA.id,
+      prefix,
+    });
+    await testKnowledge({
+      app,
+      client: db,
+      adminId: admin.id,
+      adminToken: adminLogin.accessToken,
+      editorToken: editorLogin.accessToken,
+      reviewerToken: reviewerLogin.accessToken,
+      governorateId: savedA.id,
+      prefix,
+    });
     const jwt = app.get(JwtService);
     await call(
       '/me',
@@ -300,12 +444,67 @@ async function main() {
         sub: String(admin.id),
       }),
     );
+    const { AuthService } = await import('../dist/auth/auth.service.js');
+    const { resetAdminPassword } =
+      await import('../dist/auth/reset-admin-password.js');
+    await assert.rejects(
+      resetAdminPassword(db, editor.email, 'new-test-password-only'),
+    );
+    await assert.rejects(resetAdminPassword(db, admin.email, 'short'));
+    await assert.rejects(
+      resetAdminPassword(
+        db,
+        `${prefix}-absent@example.com`,
+        'new-test-password-only',
+      ),
+    );
+    const resetPassword = 'new-test-password-only';
+    const resetResult = spawnSync(
+      process.execPath,
+      ['node_modules/tsx/dist/cli.mjs', 'scripts/reset-admin-password.mts'],
+      {
+        env: {
+          ...process.env,
+          RESET_ACCOUNT_EMAIL: admin.email,
+          RESET_ACCOUNT_PASSWORD: resetPassword,
+        },
+        encoding: 'utf8',
+      },
+    );
+    assert.equal(resetResult.status, 0, resetResult.stderr);
+    assert.ok(!resetResult.stdout.includes(resetPassword));
+    const updatedAdmin = await db.orm.public.User.first({ id: admin.id });
+    assert.ok(
+      updatedAdmin &&
+        updatedAdmin.email === admin.email &&
+        updatedAdmin.role === 'ADMIN' &&
+        updatedAdmin.isActive,
+    );
+    await assert.rejects(
+      app.get(AuthService).login({ email: admin.email, password }),
+    );
+    const resetLogin = await app
+      .get(AuthService)
+      .login({ email: admin.email, password: resetPassword });
+    await call('/me', 401, undefined, adminLogin.accessToken);
+    await call('/me', 200, undefined, resetLogin.accessToken);
+    const recoveryAudit = await db.orm.public.AuditLog.where({
+      entityType: 'User',
+      entityId: admin.id,
+      action: 'UPDATE',
+    }).first();
+    assert.ok(
+      recoveryAudit &&
+        JSON.stringify(recoveryAudit.after).includes('operator-local-recovery'),
+    );
+    assert.ok(!JSON.stringify(recoveryAudit).includes(resetPassword));
+    assert.ok(!JSON.stringify(recoveryAudit).includes('passwordHash'));
     await db.orm.public.User.where({ id: admin.id }).update({ role: 'EDITOR' });
     await call(
       '/users',
       403,
       { ...newUser, email: `${prefix}-blocked@example.com` },
-      adminLogin.accessToken,
+      resetLogin.accessToken,
     );
     await db.orm.public.User.where({ id: editor.id }).update({
       isActive: false,
@@ -315,7 +514,7 @@ async function main() {
     // Five previous validly shaped login attempts reached the handler; the next is limited.
     await call('/login', 429, { email: admin.email, password });
     console.log(
-      `Auth and governorates integration passed: ${assertions} HTTP checks, concurrent duplicate prevention, persistence and audit rollback checks`,
+      `Auth and governorates integration passed: ${assertions} HTTP checks, reference-import checks, administrator recovery, old-token invalidation and audit rollback checks`,
     );
   } finally {
     // Remove only this run's synthetic accounts and their audit entries.

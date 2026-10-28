@@ -41,7 +41,7 @@ Example: `GET /api/v1/governorates?q=Nab&page=1&limit=20&sort=nameEn&order=asc`.
 
 Names sort using the database collation, with null English names last and ID as the stable tie-breaker. Counts and rows are separate reads and can briefly differ if another administrator inserts between them. Empty results return `data: []`, total 0 and totalPages 0.
 
-The existing structured error model and global request limits apply. No additional schema migration is needed: Governorate already exists in the initial migration. The page does not prepopulate an unsourced administrative dataset; administrators add reference records deliberately.
+The existing structured error model and global request limits apply. No additional schema migration is needed: Governorate already exists in the initial migration. Administrators can add records manually; operators can also import the versioned PCBS names-only snapshot using the [reference import](../database/governorate-reference.md). Import provenance is stored in audit snapshots.
 
 ## Frontend
 

@@ -1,7 +1,12 @@
-import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 
 const derive = promisify(scrypt);
+
+// A one-way fingerprint of the salted hash invalidates tokens after a reset.
+export function credentialVersion(passwordHash: string) {
+  return createHash('sha256').update(passwordHash).digest('hex');
+}
 
 export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(16).toString('hex');

@@ -11,6 +11,9 @@
     <title>Qaryati — Village knowledge workspace</title>
     <link rel="icon" href="/mark.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/styles.css" />
+    <script src="/villages.js" defer></script>
+    <script src="/population.js" defer></script>
+    <script src="/knowledge.js" defer></script>
     <script src="/app.js" defer></script>
   </head>
   <body>
@@ -236,6 +239,163 @@
         <p class="form-footnote">
           Saved to the database with an accountable change record.
         </p>
+      </form>
+    </dialog>
+    <dialog
+      id="village-dialog"
+      class="village-dialog"
+      aria-labelledby="village-form-title"
+    >
+      <form id="village-form" class="dialog-content">
+        <button
+          type="button"
+          class="dialog-close icon-button"
+          data-close="village-dialog"
+          aria-label="Close village form"
+        >
+          <span data-icon="close"></span>
+        </button>
+        <span class="eyebrow">PEOPLE, PLACES & IDENTITY</span>
+        <h2 id="village-form-title">Add a village.</h2>
+        <p class="muted">
+          Start with its identity and location. Add only information you can
+          support.
+        </p>
+        <div class="village-form-grid">
+          <div>
+            <label for="village-ar">Arabic name *</label
+            ><input
+              id="village-ar"
+              name="nameAr"
+              dir="rtl"
+              lang="ar"
+              required
+              maxlength="150"
+              placeholder="اسم القرية"
+            />
+          </div>
+          <div>
+            <label for="village-en">English name</label
+            ><input
+              id="village-en"
+              name="nameEn"
+              maxlength="150"
+              placeholder="Village name in English"
+            />
+          </div>
+          <div>
+            <label for="village-governorate">Governorate *</label
+            ><select id="village-governorate" name="governorateId" required>
+              <option value="">Choose a governorate</option>
+            </select>
+          </div>
+          <div>
+            <label for="village-authority">Local authority</label
+            ><input
+              id="village-authority"
+              name="localAuthority"
+              maxlength="200"
+              placeholder="Council or municipality"
+            />
+          </div>
+          <div class="full-width">
+            <label for="village-location">Location description</label
+            ><textarea
+              id="village-location"
+              name="locationDescription"
+              rows="3"
+              maxlength="2000"
+              placeholder="Describe where the village is located"
+            ></textarea>
+          </div>
+          <div>
+            <label for="village-latitude">Latitude</label
+            ><input
+              id="village-latitude"
+              name="latitude"
+              type="number"
+              step="any"
+              min="-90"
+              max="90"
+              placeholder="-90 to 90"
+            />
+          </div>
+          <div>
+            <label for="village-longitude">Longitude</label
+            ><input
+              id="village-longitude"
+              name="longitude"
+              type="number"
+              step="any"
+              min="-180"
+              max="180"
+              placeholder="-180 to 180"
+            />
+          </div>
+          <div>
+            <label for="village-elevation">Elevation (meters)</label
+            ><input
+              id="village-elevation"
+              name="elevationMeters"
+              type="number"
+              step="any"
+              placeholder="Optional"
+            />
+          </div>
+          <div>
+            <label for="village-area">Land area (km²)</label
+            ><input
+              id="village-area"
+              name="landAreaKm2"
+              type="number"
+              step="any"
+              min="0.000000001"
+              placeholder="Optional"
+            />
+          </div>
+        </div>
+        <div class="alias-form-heading">
+          <h3>Alternative & historical names</h3>
+          <button type="button" class="text-link" id="add-village-alias">
+            Add a name <span data-icon="plus"></span>
+          </button>
+        </div>
+        <p class="muted">
+          Names are preserved by type. Historical narratives and naming origins
+          will require source references in a later step.
+        </p>
+        <div id="village-alias-fields"></div>
+        <p id="village-error" class="form-message" role="alert"></p>
+        <button type="submit" class="button wide" id="village-submit">
+          Save village <span data-icon="check"></span>
+        </button>
+      </form>
+    </dialog>
+    <dialog id="remove-village-dialog" aria-labelledby="remove-village-title">
+      <form id="remove-village-form" class="dialog-content">
+        <span class="eyebrow">ADMINISTRATOR ACTION</span>
+        <h2 id="remove-village-title">Remove this village?</h2>
+        <p class="muted" id="remove-village-description"></p>
+        <p class="muted">
+          The record will be hidden from the directory. Its stored information
+          and change history will be retained.
+        </p>
+        <p id="remove-village-error" class="form-message" role="alert"></p>
+        <div class="hero-actions">
+          <button
+            type="button"
+            class="button button-outline"
+            data-close="remove-village-dialog"
+          >
+            Cancel</button
+          ><button
+            type="submit"
+            class="button button-danger"
+            id="remove-village-submit"
+          >
+            Remove village
+          </button>
+        </div>
       </form>
     </dialog>
     <div id="toast" class="toast" role="status" hidden></div>

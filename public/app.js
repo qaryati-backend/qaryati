@@ -198,10 +198,10 @@ function overview() {
     ]
       .map(
         ([label, symbol, foot]) =>
-          `<article class="metric"><div class="metric-heading">${label}<span class="metric-icon">${icon(symbol)}</span></div><div class="metric-value" aria-label="Not connected">—</div><p class="metric-foot"><span class="mini-dot"></span>${foot}</p></article>`,
+          `<article class="metric"><div class="metric-heading">${label}<span class="metric-icon">${icon(symbol)}</span></div><div class="metric-value" aria-label="${symbol === 'villages' && villageStore.summary ? 'Village count' : 'Not available'}">${symbol === 'villages' && villageStore.summary ? villageStore.summary.meta.total : '—'}</div><p class="metric-foot"><span class="mini-dot"></span>${foot}</p></article>`,
       )
       .join('')}</section>` +
-    `<div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><h2 class="panel-title">Your village directory</h2><p class="panel-sub">A growing picture of people and place.</p></div><a class="text-link" href="#villages">View directory ${icon('arrow')}</a></div>${empty('villages', 'Ready for the first chapter', 'Village records will appear here once the directory service is connected.')} </section><section class="panel"><div class="panel-head"><div><h2 class="panel-title">Workspace essentials</h2><p class="panel-sub">Built with trust at its foundation.</p></div></div><div class="coverage-list">${[
+    `<div class="dashboard-grid">${villageOverviewPanel()}<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Workspace essentials</h2><p class="panel-sub">Built with trust at its foundation.</p></div></div><div class="coverage-list">${[
       ['shield', 'Authentication', 'Sign in & role-based access', true],
       [
         'sources',
@@ -221,70 +221,7 @@ function overview() {
 }
 
 function villages() {
-  const tabs = [
-    'Identity',
-    'Geography',
-    'Population',
-    'History',
-    'Heritage',
-    'Economy',
-    'Facilities',
-  ];
-  const fields = {
-    Identity: [
-      'Current Arabic & English names',
-      'Alternative and historical names',
-      'Naming origin',
-      'Governorate & local authority',
-    ],
-    Geography: [
-      'Latitude & longitude',
-      'Location description',
-      'Elevation & land area',
-      'Nearby places',
-    ],
-    Population: [
-      'Population count',
-      'Reference year',
-      'Source reference',
-      'Verification status',
-    ],
-    History: [
-      'Historical overview',
-      'Sourced timeline events',
-      'Date precision',
-      'Verification status',
-    ],
-    Heritage: [
-      'Landmarks & site types',
-      'Site coordinates',
-      'Crafts, food & traditions',
-      'Supporting sources',
-    ],
-    Economy: [
-      'Agricultural products',
-      'Traditional crafts',
-      'Industries',
-      'Economic descriptions',
-    ],
-    Facilities: [
-      'Schools & clinics',
-      'Libraries & community centers',
-      'Parks & sports facilities',
-      'Facility locations',
-    ],
-  };
-  return (
-    pageHeading(
-      'PLACES & IDENTITY',
-      'Village directory',
-      'Structured records of the villages, their names and the worlds around them.',
-      `<button class="button" data-prepared="Village creation">${icon('plus')}Add village</button>`,
-    ) +
-    unavailableNotice() +
-    `<section class="panel"><div class="panel-head"><div><h2 class="panel-title">All villages</h2><p class="panel-sub">Your collection will live here.</p></div>${pill('Awaiting connection')}</div><div class="toolbar"><div class="search-box">${icon('search')}<input aria-label="Search villages" placeholder="Search becomes available with village data" disabled /></div><select aria-label="Filter by governorate" disabled><option>All governorates</option></select></div><div class="table-wrap"><table><thead><tr><th>Village</th><th>Governorate</th><th>Alternative names</th><th>Last updated</th></tr></thead></table></div>${empty('villages', 'A directory waiting to take root', 'Village data is not connected yet. Your future records will be searchable, filterable and linked to their sources.', '', true)}</section>` +
-    `<h2 class="section-heading">Inside a village record</h2><p class="page-description">Each village brings these connected layers together.</p><section class="panel" style="margin-top:16px"><div class="tabs" role="tablist" aria-label="Village record sections">${tabs.map((tab) => `<button class="tab ${state.tab === tab ? 'active' : ''}" role="tab" id="tab-${tab}" aria-selected="${state.tab === tab}" aria-controls="record-fields" data-tab="${tab}">${tab}</button>`).join('')}</div><div id="record-fields" role="tabpanel" aria-labelledby="tab-${state.tab}"><dl class="detail-fields">${fields[state.tab].map((field) => `<div class="detail-field"><dt>RECORD FIELD</dt><dd>${field}</dd></div>`).join('')}</dl></div></section>`
-  );
+  return villageDirectory();
 }
 
 function governorates() {
@@ -517,7 +454,7 @@ function renderNavigation() {
   $('#navigation').innerHTML = pages
     .map(
       (page) =>
-        `${page.separate ? '<div class="nav-separator"></div><div class="nav-label">WORKSPACE MANAGEMENT</div>' : ''}<a class="nav-link ${state.page === page.id || (state.page.startsWith('collection-') && page.id === 'knowledge') ? 'active' : ''}" href="#${page.id}" ${state.page === page.id ? 'aria-current="page"' : ''}>${icon(page.icon)}${page.label}</a>`,
+        `${page.separate ? '<div class="nav-separator"></div><div class="nav-label">WORKSPACE MANAGEMENT</div>' : ''}<a class="nav-link ${state.page === page.id || (state.page.startsWith('village-') && page.id === 'villages') || (state.page.startsWith('collection-') && page.id === 'knowledge') ? 'active' : ''}" href="#${page.id}" ${state.page === page.id ? 'aria-current="page"' : ''}>${icon(page.icon)}${page.label}</a>`,
     )
     .join('');
 }
@@ -538,7 +475,8 @@ function render() {
   const requested = location.hash.slice(1) || 'overview';
   state.page =
     pages.some((page) => page.id === requested) ||
-    /^collection-[0-5]$/.test(requested)
+    /^collection-[0-5]$/.test(requested) ||
+    /^village-[1-9]\d*$/.test(requested)
       ? requested
       : 'overview';
   const views = {
@@ -553,10 +491,14 @@ function render() {
   };
   $('#main').innerHTML = state.page.startsWith('collection-')
     ? collection(Number(state.page.split('-')[1]))
-    : views[state.page]();
+    : state.page.startsWith('village-')
+      ? villageDetail()
+      : views[state.page]();
   $('#breadcrumb-page').textContent =
     pages.find((page) => page.id === state.page)?.label ||
-    'Knowledge collections';
+    (state.page.startsWith('village-')
+      ? 'Village details'
+      : 'Knowledge collections');
   document.title = `Qaryati — ${$('#breadcrumb-page').textContent}`;
   renderNavigation();
   renderSession();
@@ -569,15 +511,25 @@ function render() {
     !state.governorates.loading
   )
     void loadGovernorates();
+  ensureVillageRoute();
 }
 
 function signOut(message = 'You have signed out.') {
   state.user = null;
   state.token = null;
   state.created = [];
+  document.querySelector('#population-dialog')?.close();
+  populationStore.rows = [];
+  populationStore.key = '';
+  populationStore.request++;
+  knowledgeStore.request++;
+  knowledgeStore.key = '';
+  knowledgeStore.records = {};
   clearTimeout(state.expiryTimer);
   if ($('#user-dialog').open) $('#user-dialog').close();
   if ($('#governorate-dialog').open) $('#governorate-dialog').close();
+  if ($('#village-dialog').open) $('#village-dialog').close();
+  if ($('#remove-village-dialog').open) $('#remove-village-dialog').close();
   $('#user-form').reset();
   render();
   toast(message);
@@ -841,7 +793,8 @@ document.querySelectorAll('dialog').forEach((dialog) => {
 });
 window.addEventListener('hashchange', () => {
   render();
-  $('#main').focus();
+  $('#main').focus({ preventScroll: true });
+  window.scrollTo(0, 0);
 });
 async function checkConnection() {
   const status = $('#connection');

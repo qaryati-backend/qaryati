@@ -6,7 +6,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto, LoginDto } from './auth.dto';
-import { hashPassword, verifyPassword } from './password';
+import { credentialVersion, hashPassword, verifyPassword } from './password';
 
 @Injectable()
 export class AuthService {
@@ -31,15 +31,18 @@ export class AuthService {
     if (!user || !user.isActive || !valid)
       throw new UnauthorizedException('Invalid email or password');
     return {
-      accessToken: await this.jwt.signAsync({ sub: String(user.id) }),
+      accessToken: await this.jwt.signAsync({
+        sub: String(user.id),
+        credentialVersion: credentialVersion(user.passwordHash),
+      }),
       tokenType: 'Bearer',
       expiresIn: 900,
     };
   }
 
-  async findActiveUser(id: number) {
+  async findActiveUser(id: number, version: string) {
     const user = await this.prisma.client.orm.public.User.first({ id });
-    if (!user?.isActive)
+    if (!user?.isActive || credentialVersion(user.passwordHash) !== version)
       throw new UnauthorizedException('Invalid access token');
     return {
       id: user.id,
