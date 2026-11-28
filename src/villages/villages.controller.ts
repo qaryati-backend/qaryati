@@ -15,6 +15,7 @@ import {
   CreateVillageDto,
   DeleteVillageDto,
   ListVillagesDto,
+  NearbyVillagesDto,
   UpdateVillageDto,
   VillageIdDto,
 } from './villages.dto';
@@ -34,6 +35,18 @@ export class VillagesController {
   @Get(':id')
   findOne(@Param() params: VillageIdDto) {
     return this.villages.findOne(params.id);
+  }
+
+  @Public()
+  @Get(':id/nearby')
+  nearby(@Param() params: VillageIdDto, @Query() query: NearbyVillagesDto) {
+    return this.villages.nearby(params.id, query);
+  }
+
+  @Public()
+  @Get(':id/elevation')
+  elevation(@Param() params: VillageIdDto) {
+    return this.villages.elevation(params.id);
   }
 
   @Roles('ADMIN', 'EDITOR', 'REVIEWER')

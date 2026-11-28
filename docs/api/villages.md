@@ -84,3 +84,44 @@ Open `/#villages`. Guests can browse; authenticated editors/reviewers/admins can
 The overview shows the real village count and most recently updated villages. Unimplemented population/source/heritage totals remain unavailable.
 
 Automated validation: 42 real PostgreSQL HTTP checks for villages, concurrent writes, audit rollback and retained soft-deleted children; existing auth/governorate/recovery checks also run. A separate real-browser/test-database pass covers creation, alias persistence, coordinate validation, stale-edit recovery, editing, filters, removal confirmation, mobile layout and sign-out. Synthetic test records are cleaned up; application data is not populated with test villages.
+# Geographic lookups
+
+Both lookups are public and use the active village’s stored coordinates. Unknown
+or removed villages return `404`. Villages awaiting coordinates return `409`.
+
+| Route | Query | Success response |
+| --- | --- | --- |
+| `GET /api/v1/villages/{id}/nearby` | `radiusKm` (1–100, default 25), `limit` (1–50, default 10) | `{ villageId, radiusKm, items: [{ id, nameAr, nameEn, distanceKm }] }` |
+| `GET /api/v1/villages/{id}/elevation` | None | `{ villageId, latitude, longitude, elevationMeters, source, sourceUrl }` |
+
+Nearby results use great-circle distance in kilometers. They exclude the target,
+removed villages and entries without coordinates. Distance, then village ID,
+determines order. The calculation reads a projection of active villages in one
+query, which suits the current catalog size.
+
+Elevation is an on-demand estimate from [Open-Meteo’s Copernicus DEM GLO-90 endpoint](https://open-meteo.com/en/docs/elevation-api).
+The estimate includes its source and requires no database write. The provider
+adapter has a 2.5-second deadline, a 24-hour cache bounded to 500 entries, shared
+in-flight calls for identical points, and one outbound call per ten seconds.
+That budget leaves headroom under the provider's published limits for a single
+instance. [Open-Meteo terms](https://open-meteo.com/en/terms)
+
+A provider `429` pauses outbound calls
+for at least one minute and honors a longer `Retry-After`. Failure or a full
+budget returns a structured `503`. A later request can try again after the
+cooldown. Automatic retries would extend latency and consume the same quota.
+The cache and budget are per process. A multi-replica deployment would need a
+shared budget and cache. Village details and browsing remain independent of the
+provider.
+# Sourced overview and naming origin
+
+POST and PUT accept `historicalOverview` (1–12,000 trimmed characters),
+`namingOrigin` (1–2,000 trimmed characters), and `overviewSourceId` (positive
+existing source ID) as a single optional group. Supply all three when writing
+the group. Use null for either absent text and use three nulls to clear it.
+When both texts are present, the citation must support both. Omitting all three
+fields during a location or identity edit preserves the stored narrative.
+Existing contributor roles, optimistic version checks and transactional audit
+apply. These fields are published with village metadata. For separately
+reviewed historical claims, use the [history collection](knowledge.md).
+

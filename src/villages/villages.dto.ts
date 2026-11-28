@@ -87,6 +87,28 @@ export class CreateVillageDto {
   @Min(0.000000001)
   landAreaKm2?: number | null;
 
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
+  @IsOptional()
+  @IsString()
+  @Length(1, 12000)
+  historicalOverview?: string | null;
+
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
+  @IsOptional()
+  @IsString()
+  @Length(1, 2000)
+  namingOrigin?: string | null;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(2147483647)
+  overviewSourceId?: number | null;
+
   @IsArray()
   @ArrayMaxSize(30)
   @ValidateNested({ each: true })
@@ -114,6 +136,20 @@ export class VillageIdDto {
   @Min(1)
   @Max(2147483647)
   id: number;
+}
+
+export class NearbyVillagesDto {
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(50)
+  limit = 10;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  radiusKm = 25;
 }
 
 export class ListVillagesDto {

@@ -23,6 +23,7 @@ export async function testVillages(context: {
     prefix,
   } = context;
   const ids: number[] = [];
+  let narrativeSourceId: number | undefined;
   let checks = 0;
   const base = `${await app.getUrl()}/api/v1/villages`;
   const call = async (
@@ -121,6 +122,15 @@ export async function testVillages(context: {
     assert.equal(savedA.aliases[0].name, villageA.aliases[0].name);
     const detail = await call(`/${savedA.id}`, 200);
     assert.equal(detail.longitude, villageA.longitude);
+    assert.deepEqual(
+      (await call(`/${savedA.id}/nearby?radiusKm=1`, 200)).items,
+      [],
+    );
+    await call(`/${savedA.id}/nearby?limit=51`, 400);
+    await call(`/${savedB.id}/nearby`, 409);
+    await call(`/${savedB.id}/elevation`, 409);
+    await call('/2147483647/nearby', 404);
+    await call('/2147483647/elevation', 404);
     const first = await call(
       `?q=${encodeURIComponent(prefix)}&limit=1&sort=nameEn`,
       200,
@@ -158,6 +168,72 @@ export async function testVillages(context: {
     await call('?governorateId=abc', 400);
     await call('/2147483648', 400);
     await call('/2147483647', 404);
+    const neighborPayload = {
+      ...villageA,
+      nameAr: '\u0642\u0631\u064a\u0629',
+      nameEn: 'Synthetic neighbor',
+      latitude: 32.201,
+      aliases: [],
+    };
+    const neighbor = await call('', 201, 'POST', neighborPayload, adminToken);
+    ids.push(neighbor.id);
+    const nearby = await call(`/${savedA.id}/nearby?radiusKm=1&limit=1`, 200);
+    assert.equal(nearby.items.length, 1);
+    assert.equal(nearby.items[0].id, neighbor.id);
+    assert.ok(nearby.items[0].distanceKm > 0 && nearby.items[0].distanceKm < 1);
+    const citation = await client.orm.public.Source.create({
+      title: `Synthetic narrative citation ${prefix}`,
+    });
+    narrativeSourceId = citation.id;
+    const narrative = {
+      historicalOverview: '  Synthetic sourced overview  ',
+      namingOrigin: 'Synthetic sourced naming origin',
+      overviewSourceId: citation.id,
+    };
+    await call(
+      `/${neighbor.id}`,
+      400,
+      'PUT',
+      {
+        ...neighborPayload,
+        version: 1,
+        ...narrative,
+        overviewSourceId: 2147483647,
+      },
+      editorToken,
+    );
+    const annotated = await call(
+      `/${neighbor.id}`,
+      200,
+      'PUT',
+      { ...neighborPayload, version: 1, ...narrative },
+      editorToken,
+    );
+    assert.equal(annotated.historicalOverview, 'Synthetic sourced overview');
+    assert.equal(annotated.overviewSourceId, citation.id);
+    const continued = await call(
+      `/${neighbor.id}`,
+      200,
+      'PUT',
+      { ...neighborPayload, version: 2 },
+      editorToken,
+    );
+    assert.equal(continued.namingOrigin, narrative.namingOrigin);
+    const cleared = await call(
+      `/${neighbor.id}`,
+      200,
+      'PUT',
+      {
+        ...neighborPayload,
+        version: 3,
+        historicalOverview: null,
+        namingOrigin: null,
+        overviewSourceId: null,
+      },
+      editorToken,
+    );
+    assert.equal(cleared.namingOrigin, null);
+    assert.equal(cleared.overviewSourceId, null);
     const changedPayload = {
       ...villageA,
       latitude: null,
@@ -287,6 +363,9 @@ export async function testVillages(context: {
         entityId: id,
       }).deleteAll();
       await client.orm.public.Village.where({ id }).delete();
+    }
+    if (narrativeSourceId !== undefined) {
+      await client.orm.public.Source.where({ id: narrativeSourceId }).delete();
     }
   }
 }

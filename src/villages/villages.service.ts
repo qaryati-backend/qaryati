@@ -10,14 +10,77 @@ import { PrismaService } from '../prisma/prisma.service';
 import {
   CreateVillageDto,
   ListVillagesDto,
+  NearbyVillagesDto,
   UpdateVillageDto,
 } from './villages.dto';
+import { ElevationProvider } from './elevation.provider';
 
 type Reader = { orm: typeof db.orm };
 
 @Injectable()
 export class VillagesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly elevationProvider: ElevationProvider,
+  ) {}
+
+  private async coordinates(id: number) {
+    const village = await this.prisma.client.orm.public.Village.where({
+      id,
+      deletedAt: null,
+    })
+      .select('latitude', 'longitude')
+      .first();
+    if (!village) throw new NotFoundException('Village not found');
+    const { latitude, longitude } = village;
+    if (latitude === null || longitude === null) {
+      throw new ConflictException('Village coordinates are unavailable');
+    }
+    return { latitude, longitude };
+  }
+
+  async elevation(id: number) {
+    const coordinates = await this.coordinates(id);
+    return {
+      villageId: id,
+      ...coordinates,
+      ...(await this.elevationProvider.lookup(
+        coordinates.latitude,
+        coordinates.longitude,
+      )),
+    };
+  }
+
+  async nearby(id: number, query: NearbyVillagesDto) {
+    const origin = await this.coordinates(id);
+    const radians = Math.PI / 180;
+    const candidates = await this.prisma.client.orm.public.Village.where({
+      deletedAt: null,
+    })
+      .select('id', 'nameAr', 'nameEn', 'latitude', 'longitude')
+      .all();
+    const items = candidates.flatMap(
+      ({ id: candidateId, nameAr, nameEn, latitude, longitude }) => {
+        if (candidateId === id || latitude === null || longitude === null)
+          return [];
+        const haversine =
+          Math.sin(((latitude - origin.latitude) * radians) / 2) ** 2 +
+          Math.cos(origin.latitude * radians) *
+            Math.cos(latitude * radians) *
+            Math.sin(((longitude - origin.longitude) * radians) / 2) ** 2;
+        const distanceKm = 12742 * Math.asin(Math.sqrt(Math.min(1, haversine)));
+        return distanceKm <= query.radiusKm
+          ? [{ id: candidateId, nameAr, nameEn, distanceKm }]
+          : [];
+      },
+    );
+    items.sort((a, b) => a.distanceKm - b.distanceKm || a.id - b.id);
+    return {
+      villageId: id,
+      radiusKm: query.radiusKm,
+      items: items.slice(0, query.limit),
+    };
+  }
 
   private validate(dto: CreateVillageDto) {
     if ((dto.latitude == null) !== (dto.longitude == null))
@@ -48,8 +111,45 @@ export class VillagesService {
   }
 
   private async checkGovernorate(reader: Reader, id: number) {
-    if (!(await reader.orm.public.Governorate.first({ id })))
+    const governorate = await reader.orm.public.Governorate.first({ id });
+    if (!governorate)
       throw new BadRequestException('Choose an existing governorate');
+    return governorate;
+  }
+
+  private async narrativeFields(reader: Reader, dto: CreateVillageDto) {
+    const { historicalOverview, namingOrigin, overviewSourceId } = dto;
+    if (
+      historicalOverview === undefined &&
+      namingOrigin === undefined &&
+      overviewSourceId === undefined
+    ) {
+      return {};
+    }
+    if (
+      historicalOverview === undefined ||
+      namingOrigin === undefined ||
+      overviewSourceId === undefined
+    ) {
+      throw new BadRequestException(
+        'Provide all three narrative fields; use null for absent values',
+      );
+    }
+    if (
+      Boolean(historicalOverview || namingOrigin) !==
+      (overviewSourceId !== null)
+    ) {
+      throw new BadRequestException(
+        'Provide an overview source for narrative text, or clear all three fields',
+      );
+    }
+    if (
+      overviewSourceId !== null &&
+      !(await reader.orm.public.Source.first({ id: overviewSourceId }))
+    ) {
+      throw new BadRequestException('Choose an existing overview source');
+    }
+    return { historicalOverview, namingOrigin, overviewSourceId };
   }
 
   private async detail(reader: Reader, id: number) {
@@ -154,16 +254,24 @@ export class VillagesService {
   async create(dto: CreateVillageDto, actorId: number) {
     this.validate(dto);
     return this.prisma.client.transaction(async (tx) => {
-      await this.checkGovernorate(tx, dto.governorateId);
-      const record = await tx.orm.public.Village.create(this.fields(dto));
-      for (const alias of dto.aliases)
-        await tx.orm.public.VillageName.create({
-          villageId: record.id,
-          name: alias.name,
-          kind: alias.kind,
-          language: alias.language ?? null,
-        });
-      const after = await this.detail(tx, record.id);
+      const governorate = await this.checkGovernorate(tx, dto.governorateId);
+      const narrative = await this.narrativeFields(tx, dto);
+      const record = await tx.orm.public.Village.create({
+        ...this.fields(dto),
+        ...narrative,
+      });
+      const aliases = [];
+      for (const alias of dto.aliases) {
+        aliases.push(
+          await tx.orm.public.VillageName.create({
+            villageId: record.id,
+            name: alias.name,
+            kind: alias.kind,
+            language: alias.language ?? null,
+          }),
+        );
+      }
+      const after = { ...record, governorate, aliases, references: [] };
       await tx.orm.public.AuditLog.create({
         actorId,
         action: 'CREATE',
@@ -192,8 +300,9 @@ export class VillagesService {
           'This village was changed by someone else. Reload its details before saving.',
         );
       await this.checkGovernorate(tx, dto.governorateId);
+      const narrative = await this.narrativeFields(tx, dto);
       await tx.orm.public.Village.where({ id, version: dto.version }).updateAll(
-        { ...this.fields(dto), version: dto.version + 1 },
+        { ...this.fields(dto), ...narrative, version: dto.version + 1 },
       );
       await tx.orm.public.VillageName.where({ villageId: id }).deleteAll();
       for (const alias of dto.aliases)
