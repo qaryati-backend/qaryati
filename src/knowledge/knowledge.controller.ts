@@ -14,11 +14,24 @@ import type { AuthRequest } from '../auth/auth.guard';
 import { PageDto, VersionDto } from '../population/population.dto';
 import {
   KnowledgeDto,
+  KnowledgeCatalogParams,
   KnowledgeParams,
   KnowledgeRecordParams,
   UpdateKnowledgeDto,
 } from './knowledge.dto';
 import { KnowledgeService } from './knowledge.service';
+
+@Controller('knowledge')
+export class KnowledgeCatalogController {
+  constructor(private readonly service: KnowledgeService) {}
+
+  @Public()
+  @Get(':kind')
+  list(@Param() params: KnowledgeCatalogParams, @Query() query: PageDto) {
+    return this.service.catalog(params.kind, query);
+  }
+}
+
 @Controller('villages/:villageId/knowledge/:kind')
 export class KnowledgeController {
   constructor(private readonly service: KnowledgeService) {}

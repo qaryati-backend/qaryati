@@ -1,5 +1,11 @@
 import { Module } from '@nestjs/common';
-import { KnowledgeController } from './knowledge.controller';
+import {
+  KnowledgeCatalogController,
+  KnowledgeController,
+} from './knowledge.controller';
 import { KnowledgeService } from './knowledge.service';
-@Module({ controllers: [KnowledgeController], providers: [KnowledgeService] })
+@Module({
+  controllers: [KnowledgeController, KnowledgeCatalogController],
+  providers: [KnowledgeService],
+})
 export class KnowledgeModule {}

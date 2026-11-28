@@ -70,79 +70,18 @@ const pages = [
   { id: 'overview', label: 'Overview', icon: 'overview' },
   { id: 'villages', label: 'Village directory', icon: 'villages' },
   { id: 'governorates', label: 'Governorates', icon: 'geography' },
-  { id: 'population', label: 'Population records', icon: 'population' },
-  { id: 'sources', label: 'Sources & references', icon: 'sources' },
   { id: 'knowledge', label: 'Knowledge collections', icon: 'book' },
   { id: 'users', label: 'Contributors', icon: 'users', separate: true },
   { id: 'audit', label: 'Change history', icon: 'audit' },
 ];
-const collections = [
-  {
-    title: 'Geography & location',
-    icon: 'geography',
-    description:
-      'Coordinates, administrative areas and connections between places.',
-    fields: [
-      'Governorate',
-      'Coordinates',
-      'Nearby villages',
-      'Land area',
-      'Elevation',
-    ],
-  },
-  {
-    title: 'History & timelines',
-    icon: 'history',
-    description:
-      'Sourced historical overviews and significant events through time.',
-    fields: [
-      'Historical overview',
-      'Event title',
-      'Reference year',
-      'Date precision',
-      'Source',
-    ],
-  },
-  {
-    title: 'Heritage & landmarks',
-    icon: 'heritage',
-    description:
-      'The sites, traditions and cultural practices that make each place unique.',
-    fields: [
-      'Landmark name',
-      'Site type',
-      'Location',
-      'Cultural heritage',
-      'Source',
-    ],
-  },
-  {
-    title: 'Agriculture & economy',
-    icon: 'leaf',
-    description: 'Crops, crafts and the livelihoods woven into village life.',
-    fields: ['Activity name', 'Category', 'Description', 'Village'],
-  },
-  {
-    title: 'Community facilities',
-    icon: 'facilities',
-    description:
-      'Schools, clinics, libraries and the places that serve a community.',
-    fields: ['Facility name', 'Facility type', 'Coordinates', 'Description'],
-  },
-  {
-    title: 'Names & identity',
-    icon: 'villages',
-    description:
-      'Current names, alternative spellings and documented naming origins.',
-    fields: [
-      'Arabic name',
-      'English name',
-      'Alternative names',
-      'Name origin',
-      'Local authority',
-    ],
-  },
-];
+const collectionIcons = {
+  history: 'history',
+  landmarks: 'heritage',
+  heritage: 'heritage',
+  economy: 'leaf',
+  facilities: 'facilities',
+};
+const catalog = { kind: '', page: 1, loading: false, result: null, error: '', request: 0 };
 
 function hydrateIcons() {
   document.querySelectorAll('[data-icon]').forEach((el) => {
@@ -192,8 +131,6 @@ function overview() {
     `<section class="hero" aria-labelledby="hero-title"><div class="hero-copy"><span class="eyebrow">OUR PLACES. OUR COLLECTIVE MEMORY.</span><h2 id="hero-title">Small places.<br><em>Enduring stories.</em></h2><p>A thoughtful home for village identity, history and heritage. Built on reliable sources, one record at a time.</p><div class="hero-actions"><a class="button button-light" href="#villages">Explore villages ${icon('arrow')}</a><a class="button button-ghost" href="#knowledge">Discover collections</a></div></div>${landscape()}<span class="hero-caption">A LANDSCAPE OF LIVING MEMORY</span></section>` +
     `<section class="metrics" aria-label="Collection availability">${[
       ['Villages', 'villages', 'Village directory'],
-      ['Population records', 'population', 'Historical population data'],
-      ['Sources', 'sources', 'References & provenance'],
       ['Heritage & landmarks', 'heritage', 'Places & cultural memory'],
     ]
       .map(
@@ -215,8 +152,7 @@ function overview() {
         ([symbol, title, sub, live]) =>
           `<div class="coverage-row"><span class="coverage-icon">${icon(symbol)}</span><div><div class="coverage-label">${title}</div><div class="coverage-description">${sub}</div></div>${pill(live ? 'Connected' : 'Planned', live)}</div>`,
       )
-      .join('')}</div></section></div>` +
-    `<section class="lower-note">${icon('book')}<div><h3>Good knowledge begins with a good source.</h3><p>Historical and population records will keep their references, context and verification status together.</p></div><a class="text-link" href="#sources">Explore sources ${icon('arrow')}</a></section>`
+      .join('')}</div></section></div>`
   );
 }
 
@@ -317,78 +253,51 @@ async function loadGovernorates() {
   }
 }
 
-function population() {
-  return (
-    pageHeading(
-      'PEOPLE THROUGH TIME',
-      'Population records',
-      'A historical view of village populations, with a year and a source for every record.',
-    ) +
-    unavailableNotice() +
-    `<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Population history</h2><p class="panel-sub">Keep differing sources visible. Preserve the context.</p></div>${pill('Awaiting connection')}</div><div class="table-wrap"><table><thead><tr><th>Village</th><th>Reference year</th><th>Population</th><th>Source</th><th>Verification</th></tr></thead></table></div>${empty('population', 'People are more than a single number', 'Population records will preserve changes over time, with references and accountable verification.', '', true)}</section>` +
-    `<div class="role-grid">${[
-      [
-        'calendar',
-        'Year by year',
-        'Every population figure belongs to a reference year.',
-      ],
-      [
-        'sources',
-        'Always sourced',
-        'Different reports stay distinct instead of silently overwriting one another.',
-      ],
-      [
-        'shield',
-        'Reviewed with care',
-        'Editors contribute. Reviewers verify. The record keeps that distinction.',
-      ],
-    ]
-      .map(
-        ([symbol, title, description]) =>
-          `<article class="role-card">${icon(symbol)}<h3>${title}</h3><p>${description}</p></article>`,
-      )
-      .join('')}</div>`
-  );
-}
-
-function sources() {
-  return (
-    pageHeading(
-      'KNOWLEDGE WITH CONTEXT',
-      'Sources & references',
-      'The evidence behind the record. Organize publications, links and reference details.',
-      `<button class="button" data-prepared="Source creation">${icon('plus')}Add source</button>`,
-    ) +
-    unavailableNotice() +
-    `<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Reference library</h2><p class="panel-sub">Reliable information starts here.</p></div>${pill('Awaiting connection')}</div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Publisher</th><th>Publication year</th><th>Reference link</th></tr></thead></table></div>${empty('sources', 'Give every story a reference', 'Sources will link to population figures and historical information, keeping their origins easy to trace.', '', true)}</section>` +
-    `<div class="lower-note">${icon('info')}<div><h3>A reference does not have to be a website.</h3><p>Books, archival material and other documented sources can retain bibliographic details even when a URL is unavailable.</p></div></div>`
-  );
-}
-
 function knowledge() {
   return (
-    pageHeading(
-      'CONNECTED LAYERS OF VILLAGE LIFE',
-      'Knowledge collections',
-      'From the landscape to local livelihoods, every layer adds a little more understanding.',
-    ) +
-    `<div class="section-grid">${collections.map((item, index) => `<button class="section-card" data-collection="${index}">${icon(item.icon)}<h3>${item.title}</h3><p>${item.description}</p>${pill('View collection structure')}</button>`).join('')}</div>`
+    pageHeading('VILLAGE RECORDS', 'Knowledge collections', 'Browse reviewed records across the village directory.') +
+    `<div class="section-grid">${Object.entries(knowledgeKinds).map(([kind, item]) => `<a class="section-card" href="#collection-${kind}">${icon(collectionIcons[kind])}<h3>${escapeHtml(item.label)}</h3></a>`).join('')}</div>`
   );
 }
 
-function collection(index) {
-  const item = collections[index];
-  if (!item) return knowledge();
-  return (
-    pageHeading(
-      'KNOWLEDGE COLLECTION',
-      item.title,
-      item.description,
-      `<a class="button button-outline" href="#knowledge">All collections</a>`,
-    ) +
-    unavailableNotice() +
-    `<section class="panel"><div class="panel-head"><h2 class="panel-title">Collection structure</h2>${pill('Planned')}</div><dl class="detail-fields">${item.fields.map((field) => `<div class="detail-field"><dt>RECORD FIELD</dt><dd>${field}</dd></div>`).join('')}</dl>${empty(item.icon, 'A connected part of the village story', 'This collection will be linked to village records as its service becomes available.')}</section>`
+function collection(kind) {
+  const title = knowledgeKinds[kind].label;
+  const heading = pageHeading(
+    'KNOWLEDGE COLLECTION',
+    title,
+    'Reviewed records from across the village directory.',
+    '<a class="button button-outline" href="#knowledge">All collections</a>',
   );
+  if (catalog.kind !== kind || catalog.loading) return heading + '<p role="status">Loading records…</p>';
+  if (catalog.error) return heading + `<p role="alert">${escapeHtml(catalog.error)}</p><button class="button" data-catalog-page="${catalog.page}">Retry</button>`;
+  const { data, meta } = catalog.result;
+  if (!data.length) return heading + empty(collectionIcons[kind], 'No published records', 'Reviewed records for this collection appear here.');
+  return heading + `<section class="panel"><div class="table-wrap"><table>
+    <thead><tr><th>Record</th><th>Village</th><th>Source</th></tr></thead>
+    <tbody>${data.map((row) => `<tr>
+      <td><strong>${escapeHtml(row.title)}</strong><small>${escapeHtml(row.description)}</small></td>
+      <td><a class="text-link" href="#village-${row.villageId}">${escapeHtml(villageLabel(row.village))}</a></td>
+      <td>${populationSourceLink(row.source)}</td>
+    </tr>`).join('')}</tbody></table></div>
+    ${meta.totalPages > 1 ? `<div class="pagination"><button class="button button-outline" data-catalog-page="${meta.page - 1}" ${meta.page <= 1 ? 'disabled' : ''}>Previous</button><span>Page ${meta.page} of ${meta.totalPages}</span><button class="button button-outline" data-catalog-page="${meta.page + 1}" ${meta.page >= meta.totalPages ? 'disabled' : ''}>Next</button></div>` : ''}
+  </section>`;
+}
+
+async function loadCollection(kind, page = 1) {
+  const request = ++catalog.request;
+  Object.assign(catalog, { kind, page, loading: true, result: null, error: '' });
+  render();
+  try {
+    const result = await api(`/knowledge/${kind}?page=${page}`);
+    if (request === catalog.request) catalog.result = result;
+  } catch (error) {
+    if (request === catalog.request) catalog.error = error.message;
+  } finally {
+    if (request === catalog.request) {
+      catalog.loading = false;
+      if (state.page === `collection-${kind}`) render();
+    }
+  }
 }
 
 function users() {
@@ -472,10 +381,11 @@ function renderSession() {
 }
 
 function render() {
+  const previousPage = state.page;
   const requested = location.hash.slice(1) || 'overview';
   state.page =
     pages.some((page) => page.id === requested) ||
-    /^collection-[0-5]$/.test(requested) ||
+    /^collection-(history|landmarks|heritage|economy|facilities)$/.test(requested) ||
     /^village-[1-9]\d*$/.test(requested)
       ? requested
       : 'overview';
@@ -483,14 +393,12 @@ function render() {
     overview,
     villages,
     governorates,
-    population,
-    sources,
     knowledge,
     users,
     audit,
   };
   $('#main').innerHTML = state.page.startsWith('collection-')
-    ? collection(Number(state.page.split('-')[1]))
+    ? collection(state.page.slice('collection-'.length))
     : state.page.startsWith('village-')
       ? villageDetail()
       : views[state.page]();
@@ -511,6 +419,11 @@ function render() {
     !state.governorates.loading
   )
     void loadGovernorates();
+  if (state.page.startsWith('collection-')) {
+    const kind = state.page.slice('collection-'.length);
+    if (catalog.kind !== kind || previousPage !== state.page)
+      void loadCollection(kind);
+  }
   ensureVillageRoute();
 }
 
@@ -721,7 +634,7 @@ $('#governorate-form').addEventListener('submit', async (event) => {
 });
 document.addEventListener('click', (event) => {
   const button = event.target.closest(
-    '[data-close], [data-tab], [data-prepared], [data-collection], [data-governorates-page], #retry-governorates, #add-governorate-button, #empty-add-governorate, #create-user-button, #account-action',
+    '[data-close], [data-tab], [data-prepared], [data-catalog-page], [data-governorates-page], #retry-governorates, #add-governorate-button, #empty-add-governorate, #create-user-button, #account-action',
   );
   if (!button) return;
   if (button.dataset.close) $(`#${button.dataset.close}`).close();
@@ -734,8 +647,7 @@ document.addEventListener('click', (event) => {
     toast(
       `${button.dataset.prepared} will be available when its data service is connected.`,
     );
-  if (button.dataset.collection)
-    location.hash = `collection-${button.dataset.collection}`;
+  if (button.dataset.catalogPage) void loadCollection(catalog.kind, Number(button.dataset.catalogPage));
   if (button.id === 'create-user-button' && state.user?.role === 'ADMIN') {
     $('#user-error').textContent = '';
     $('#user-dialog').showModal();

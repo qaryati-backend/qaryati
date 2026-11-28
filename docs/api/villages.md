@@ -126,3 +126,16 @@ fields during a location or identity edit preserves the stored narrative.
 Existing contributor roles, optimistic version checks and transactional audit
 apply. These fields are published with village metadata. For separately
 reviewed historical claims, use the [history collection](knowledge.md).
+
+### Documented name variants
+
+After importing PCBS locality references, run
+`npx tsx scripts/import-village-aliases.mts` to preview. Set
+`SEED_ADMIN_EMAIL` to an active administrator and append `--apply` to save
+accepted variants. GeoMOLG spellings require a matching locality code and
+Arabic name. A different Latin spelling is a transliteration; the documented
+former name for Abud is classified separately. The operation preserves
+existing names, increments the village version, and records source links and
+audit evidence.
+
+See the [name and history coverage report](../database/name-history-coverage.md).

@@ -57,3 +57,19 @@ Open any village and use Population history. Signed-in contributors can add/edit
 ## Verification
 
 The separate PostgreSQL integration suite covers required sources, input/unknown-field rejection, draft visibility, roles, duplicate identity, conflicting sources, stale/concurrent writes, audit rollback and retained removals. Headless Edge with synthetic test records covers source creation, draft save, approval, independent guest visibility, editing resets review, escaped notes, mobile layout and clearing drafts on logout. Test fixtures and temporary servers are cleaned up.
+## PCBS 2017 census import
+
+After loading the PCBS locality references, run
+`npx tsx scripts/import-population-2017.mts` to preview. Set
+`SEED_ADMIN_EMAIL` to an active administrator and append `--apply` to import.
+The [PCBS census point layer](https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Localities_Point_Pop2017/FeatureServer/0)
+is matched by locality code and normalized Arabic name. Each draft carries
+the census year and source, and the audit retains source evidence. Existing
+claims from that source are preserved, including removed claims. Differences
+are reported for review. Records appear publicly after approval.
+
+After reviewing the import report and source, an administrator can run
+`npx tsx scripts/verify-population-2017.mts` with `SEED_ADMIN_EMAIL` set.
+The command uses the regular approval service and selects unchanged drafts
+identified by their census import audit evidence. Re-running it skips records
+that are already approved.

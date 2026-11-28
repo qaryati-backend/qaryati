@@ -18,6 +18,10 @@ export class KnowledgeParams extends PopulationParams {
   @IsIn(['history', 'landmarks', 'heritage', 'economy', 'facilities']) kind:
     'history' | 'landmarks' | 'heritage' | 'economy' | 'facilities';
 }
+export class KnowledgeCatalogParams {
+  @IsIn(['history', 'landmarks', 'heritage', 'economy', 'facilities'])
+  kind: KnowledgeParams['kind'];
+}
 export class KnowledgeRecordParams extends PopulationRecordParams {
   @IsIn(['history', 'landmarks', 'heritage', 'economy', 'facilities']) kind:
     'history' | 'landmarks' | 'heritage' | 'economy' | 'facilities';

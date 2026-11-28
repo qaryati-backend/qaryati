@@ -68,7 +68,14 @@ const knowledgeYear = (row) =>
     ? row.year < 0
       ? Math.abs(row.year) + ' BCE'
       : row.year + ' CE'
-    : 'Date not established';
+    : 'Exact year not documented';
+const knowledgeEmptyTitles = {
+  history: 'No documented historical events published yet',
+  landmarks: 'No documented landmarks published yet',
+  heritage: 'No documented heritage or traditions published yet',
+  economy: 'No documented agriculture or economy records published yet',
+  facilities: 'No documented facilities published yet',
+};
 function knowledgePanels(id) {
   const current = knowledgeStore.key === knowledgeKey(id),
     manage = canEditVillage();
@@ -91,8 +98,9 @@ function knowledgePanels(id) {
             : !rows.length
               ? empty(
                   'book',
-                  manage ? 'No records yet' : 'No reviewed records yet',
-                  'Every record needs a source. Missing dates remain unknown.',
+                  knowledgeEmptyTitles[kind] ||
+                    (manage ? 'No records yet' : 'No reviewed records yet'),
+                  'This directory has no reviewed entries for this village in this collection.',
                 )
               : rows
                   .map(

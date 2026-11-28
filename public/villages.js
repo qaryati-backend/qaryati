@@ -207,7 +207,7 @@ function villageDetail() {
       `<div class="village-actions"><a class="button button-outline" href="#villages">Back to directory</a>${canEditVillage() ? `<button class="button" id="edit-village-button">Edit village</button>` : ''}${state.user?.role === 'ADMIN' ? '<button class="button button-outline" id="remove-village-button">Remove</button>' : ''}</div>`,
     ) +
     `<section class="panel"><div class="panel-head"><h2 class="panel-title">Identity & location</h2>${pill('Saved record', true)}</div><dl class="detail-fields">${field('ARABIC NAME', record.nameAr)}${field('ENGLISH NAME', record.nameEn)}${field('GOVERNORATE', record.governorate ? villageLabel(record.governorate) : null)}${field('LOCAL AUTHORITY', record.localAuthority)}${field('LATITUDE', record.latitude)}${field('LONGITUDE', record.longitude)}${field('ELEVATION (METERS)', record.elevationMeters)}${field('LAND AREA (KM²)', record.landAreaKm2)}<div class="detail-field full-width"><dt>LOCATION DESCRIPTION</dt><dd class="preserve-lines">${escapeHtml(record.locationDescription || 'Not recorded')}</dd></div></dl></section>` +
-    `<section class="panel" style="margin-top:22px"><div class="panel-head"><h2 class="panel-title">Alternative & historical names</h2><span class="pill">${record.aliases.length} recorded</span></div>${record.aliases.length ? `<div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Language</th></tr></thead><tbody>${record.aliases.map((alias) => `<tr><td>${escapeHtml(alias.name)}</td><td>${escapeHtml(alias.kind.toLowerCase())}</td><td>${escapeHtml(alias.language || '—')}</td></tr>`).join('')}</tbody></table></div>` : empty('book', 'One place, many possible names', 'No alternative names have been recorded yet.')}</section>` +
+    `<section class="panel" style="margin-top:22px"><div class="panel-head"><h2 class="panel-title">Alternative & historical names</h2><span class="pill">${record.aliases.length} recorded</span></div>${record.aliases.length ? `<div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Language</th></tr></thead><tbody>${record.aliases.map((alias) => `<tr><td>${escapeHtml(alias.name)}</td><td>${escapeHtml(alias.kind.toLowerCase())}</td><td>${escapeHtml(alias.language || '—')}</td></tr>`).join('')}</tbody></table></div>` : empty('book', 'No documented alternative or historical names', 'This directory has no sourced name variants for this village yet.')}</section>` +
     villageReferencePanel(record.references || []) +
     populationPanel(record.id) +
     knowledgePanels(record.id) +
@@ -218,12 +218,19 @@ function villageDetail() {
 function villageReferencePanel(references) {
   if (!references.length) return '';
   const link = (value, label) => {
+    if (!value) return '';
     try {
       const url = new URL(value);
       if (
         url.protocol === 'https:' &&
         (url.hostname === 'pcbs.gov.ps' ||
-          url.hostname.endsWith('.pcbs.gov.ps'))
+          url.hostname.endsWith('.pcbs.gov.ps') ||
+          (url.hostname === 'services8.arcgis.com' &&
+            url.pathname === '/x3OYmfTujNHGdoex/ArcGIS/rest/services/Localities_Point_Pop2017/FeatureServer/0') ||
+          (url.hostname === 'www.palestineremembered.com' && url.pathname.startsWith('/images/V2/Books/Arij/') && url.pathname.endsWith('.pdf')) ||
+          (url.hostname === 'orthophotos.geomolg.ps' && ['/adaptor/rest/services/CommunitiesLandBoundary_04/MapServer/0', '/adaptor/rest/services/Communities_06/MapServer/1'].includes(url.pathname)) ||
+          (url.hostname === 'www.travelpalestine.ps' && url.pathname === '/en/Site/29/Dormition-of-the-Theotokos-Church---Al-Aboudieh') ||
+          (url.hostname === 'www.palestinenature.org' && url.pathname === '/conservation/Final-Biodiversity-Conservation-Plan-for-WHP-23-December-2019--by-Roubina-Ghattas.pdf'))
       )
         return `<a class="text-link" href="${escapeHtml(url.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)} ${icon('arrow')}</a>`;
     } catch {
@@ -231,7 +238,24 @@ function villageReferencePanel(references) {
     }
     return `<span>${escapeHtml(label)}</span>`;
   };
-  return `<section class="panel" style="margin-top:22px"><div class="panel-head"><div><h2 class="panel-title">Record sources</h2><p class="panel-sub">Official code-matched identity; classification is dated, not a claim about current status.</p></div>${pill('Source linked', true)}</div>${references.map((reference) => `<div class="detail-field"><dl class="detail-fields"><div class="detail-field"><dt>PUBLISHER / SOURCE CODE</dt><dd>${escapeHtml(reference.source?.publisher || reference.provider)} · ${escapeHtml(reference.externalCode)}</dd></div><div class="detail-field"><dt>SOURCE CLASSIFICATION</dt><dd>${escapeHtml(reference.sourceType)} · ${reference.referenceYear}</dd></div></dl><div class="village-actions" style="padding:12px 22px">${link(reference.source?.url, 'Classification report')}${link(reference.evidence?.arabicUrl, 'Arabic name source')}${link(reference.evidence?.englishUrl, 'English name source')}</div></div>`).join('')}</section>`;
+  const identity = references.find((ref) => ref.provider === 'PCBS_LOCALITY');
+  const classification = identity
+    ? `<dl class="detail-fields"><div class="detail-field"><dt>PUBLISHER / SOURCE CODE</dt><dd>${escapeHtml(identity.source?.publisher || identity.provider)} · ${escapeHtml(identity.externalCode)}</dd></div><div class="detail-field"><dt>SOURCE CLASSIFICATION</dt><dd>${escapeHtml(identity.sourceType)} · ${escapeHtml(identity.referenceYear)}</dd></div></dl>`
+    : '';
+  const labels = {
+    PCBS_LOCALITY: 'Classification report',
+    PCBS_LOCALITY_POINT: 'PCBS coordinates',
+    ARIJ_TOTAL_AREA: 'Published land area',
+    GEOMOLG_LAND_AREA: 'GeoMOLG land boundary',
+    GEOMOLG_NAME: 'GeoMOLG name spelling',
+    MOTA_HISTORICAL_NAME: 'Historical name source',
+  };
+  const links = references.map((ref) => [
+    link(ref.source?.url, labels[ref.provider] || ref.source?.title || ref.provider),
+    link(ref.evidence?.arabicUrl, 'Arabic name source'),
+    link(ref.evidence?.englishUrl, 'English name source'),
+  ].join('')).join('');
+  return `<section class="panel" style="margin-top:22px"><div class="panel-head"><div><h2 class="panel-title">Record sources</h2><p class="panel-sub">References for the village identity, coordinates and land area.</p></div></div>${classification}<div class="village-actions" style="padding:12px 22px">${links}</div></section>`;
 }
 
 async function loadVillageDetail(id) {

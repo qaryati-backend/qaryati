@@ -49,3 +49,63 @@ Open `/#villages` to browse/search/filter the real records. The overview uses th
 - Python extraction/reconciliation regression tests cover leading zeros, unknown types, duplicate codes, explicit table mapping, multiple layouts and Arabic normalization.
 
 Remaining: review held records, add more curated datasets where appropriate, implement the robust runtime geolocation provider, sourced population/history APIs, application Docker packaging and mandatory performance analysis. A successful bulk import does not complete those course requirements.
+# Curated locality fields
+
+The audited enrichment for Asira al Qibliya uses PCBS locality code `151095`.
+It fills missing values and preserves populated fields.
+
+- Village council classification. [Central Elections Commission, Nablus](https://www.elections.ps/Portals/0/nablus2025.pdf)
+- Locality point at 32.17842° N, 35.21569° E and approximate SRTM3 elevation of 579 m at that point. [GeoNames locality 284594](https://www.geonames.org/284594/asirah-al-qibliyah.html)
+- Approximate total village land of 6,440 dunums (6.44 km²) and location west of Madama. [Land Research Center report](https://lrcj.org/en/article/1510/israeli-settlers-torch-100-olive-trees-in-asira-al-qibliya-nablus-governorate)
+
+After the PCBS import, set `SEED_ADMIN_EMAIL` to an active administrator and run
+`npx tsx scripts/enrich-asira-al-qibliya.mts`. In a rebuilt Compose image use
+`docker compose exec -e SEED_ADMIN_EMAIL app node_modules/.bin/tsx scripts/enrich-asira-al-qibliya.mts`.
+# Batch enrichment from the PCBS point API
+
+The [PCBS Localities Point Population 2017 layer](https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Localities_Point_Pop2017/FeatureServer/0)
+returns locality points in EPSG:4326. The operator command joins the rural snapshot
+by six-digit PCBS code and checks the Arabic name after removing diacritics and
+punctuation. Missing, ambiguous or out-of-range matches are held. Each update
+adds a public point source reference and an audit entry with the response hash
+and retrieval time. Existing coordinates take precedence. These are points for
+localities. Land area requires a boundary dataset with a compatible definition.
+
+Run after the rural locality import. The default command previews without
+writes. Set `SEED_ADMIN_EMAIL` to an active administrator to apply.
+
+```powershell
+npx tsx scripts/enrich-locality-coordinates.mts
+npx tsx scripts/enrich-locality-coordinates.mts --apply
+```
+
+In Docker, rebuild the image to include the script, then run
+`docker compose exec -e SEED_ADMIN_EMAIL app node_modules/.bin/tsx scripts/enrich-locality-coordinates.mts --apply`.
+The elevation API can estimate terrain height on demand using these coordinates.
+
+## Location descriptions and total land area
+
+Run `npx tsx scripts/enrich-village-geography.mts` to preview, then add
+`--apply` with `SEED_ADMIN_EMAIL` set to an active administrator. Run it after
+the point enrichment and any curated edits. The command derives missing
+descriptions from the recorded governorate and locality point, plus bearings
+and straight-line distances to up to three of the closest villages in the
+directory. The descriptions describe mapped proximity, rather than road
+distance or administrative boundaries.
+
+Area entries come from identified total-locality-land tables in ARIJ profiles
+and a conservation study citing ARIJ. They retain their source and reference
+year. The PCBS census polygon and agricultural holdings layers use different
+definitions and were excluded from this field. Reports that give conflicting
+figures may reflect different years or boundaries. Where no suitable figure
+was verified in this pass, the API returns null and the UI shows `Not recorded`.
+See the [per-village verification report](village-geography-review.md).
+
+The second area pass uses the [GeoMOLG community land boundaries](https://orthophotos.geomolg.ps/adaptor/rest/services/CommunitiesLandBoundary_04/MapServer/0).
+It matches the PCBS code to a ministry community code, checks the Arabic name
+and governorate, and converts the projected polygon area from square metres
+to square kilometres, rounded to three decimal places. Each figure describes
+the mapped community boundary. The source's survey date is unspecified, so
+the attached year records retrieval. Published values already stored take
+precedence. Preview with `npx tsx scripts/enrich-locality-land-areas.mts` and
+apply by setting `SEED_ADMIN_EMAIL` and adding `--apply`.

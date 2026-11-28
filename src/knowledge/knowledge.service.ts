@@ -107,11 +107,42 @@ export class KnowledgeService {
       }))
     )
       throw new NotFoundException('Village not found');
+    return this.listRecords([villageId], kind, query, drafts);
+  }
+
+  async catalog(kind: Kind, query: PageDto) {
+    const villages = await this.prisma.client.orm.public.Village.where({
+      deletedAt: null,
+    })
+      .select('id', 'nameAr', 'nameEn')
+      .all();
+    const byId = new Map(villages.map((village) => [village.id, village]));
+    const result = await this.listRecords([...byId.keys()], kind, query, false);
+    return {
+      ...result,
+      data: result.data.map((record) => ({
+        ...record,
+        village: byId.get(record.villageId),
+      })),
+    };
+  }
+
+  private async listRecords(
+    villageIds: number[],
+    kind: Kind,
+    query: PageDto,
+    drafts: boolean,
+  ) {
+    if (!villageIds.length)
+      return {
+        data: [],
+        meta: { page: query.page, limit: query.limit, total: 0, totalPages: 0 },
+      };
+    const client = this.prisma.client;
     let records = client.orm.public.KnowledgeRecord.where({
-      villageId,
       kind,
       deletedAt: null,
-    });
+    }).where((record) => record.villageId.in(villageIds));
     if (!drafts) records = records.where({ status: 'VERIFIED' });
     const total = Number(
       (await records.aggregate((a) => ({ total: a.count() }))).total,

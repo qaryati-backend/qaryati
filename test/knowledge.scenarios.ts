@@ -47,6 +47,14 @@ export async function testKnowledge(c: {
     return result;
   };
   const ids: number[] = [];
+  const catalog = async (kind: string) => {
+    const response = await fetch(
+      `${await c.app.getUrl()}/api/v1/knowledge/${kind}?limit=1`,
+    );
+    assert.equal(response.status, 200);
+    checks++;
+    return response.json();
+  };
   try {
     for (const kind of [
       'history',
@@ -97,6 +105,7 @@ export async function testKnowledge(c: {
       const row = await call(root, 201, 'POST', fields, editorToken);
       ids.push(row.id);
       assert.equal(row.status, 'DRAFT');
+      assert.equal((await catalog(kind)).meta.total, 0);
       assert.equal('verifiedById' in row, false);
       assert.equal((await call(root, 200)).meta.total, 0);
       assert.equal(
@@ -144,6 +153,12 @@ export async function testKnowledge(c: {
       assert.equal(publicRows.length, 1);
       assert.equal(publicRows[0].source.id, source.id);
       assert.equal('verifiedById' in publicRows[0], false);
+      const published = await catalog(kind);
+      assert.equal(published.meta.total, 1);
+      assert.equal(published.data[0].id, row.id);
+      assert.equal(published.data[0].village.id, village.id);
+      assert.equal(published.data[0].source.id, source.id);
+      assert.equal('verifiedById' in published.data[0], false);
       await call(
         root + '/' + row.id + '/verify',
         409,

@@ -72,3 +72,56 @@ All mutations lock the parent village with parameterized SQL before reading reco
 Every village detail shows Historical events, Landmarks and Heritage & traditions. Contributors create/edit drafts with existing sources or create a citation through the shared source form. Review confirmation shows full content, source and year/category/coordinates. Admin removal has a confirmation. Each collection has reload and pagination; visitors see approved content only. Session changes discard stale private responses. Text is escaped, preserving lines, and citation links allow HTTP/HTTPS with safe new-tab attributes.
 
 Verified: 106 new HTTP cases on separate PostgreSQL, all three create/review/edit/remove workflows, invalid dates/categories/coordinates, wrong village/kind, current-version conflicts/concurrency, DB null-precision rejection, and deliberately failing audit creation for CREATE/UPDATE/VERIFY/REMOVE with full rollback. Existing auth/governorate/village/population/import scenarios still pass. Headless Edge with synthetic fixtures checks guest visibility, all three review cycles, BCE display, coordinate-pair feedback, escaped content, removal cancellation/confirmation/retention, mobile form and logout draft hiding. Temporary apps/browsers and fixtures are cleaned up.
+## Public cross-village catalog
+
+`GET /api/v1/knowledge/{kind}?page=1&limit=20` lists verified records from active
+villages, ordered by record ID. It uses the same pagination envelope as the
+per-village endpoint. Each record includes its source and a village object
+containing `id`, `nameAr` and `nameEn`.
+
+The [landmark import](../../scripts/import-landmarks.mts) provisions the first
+curated records from the Palestinian tourism ministry and UNESCO in the demo
+database. Run with `SEED_ADMIN_EMAIL` set to an active administrator after the
+PCBS village import. It preserves existing records with the same title in the
+same village and verifies new drafts through the review service.
+
+## GeoMOLG landmark coverage
+
+Run `npx tsx scripts/import-geomolg-landmarks.mts` to preview the
+[GeoMOLG Archaeological Sites inventory](https://orthophotos.geomolg.ps/adaptor/rest/services/ArchaeologicalSites_02/MapServer/0).
+With `SEED_ADMIN_EMAIL` set to an active administrator, append `--apply`
+to publish accepted matches. The command uses the registered locality name
+and governorate, and requires a unique main-site name and inventory ID.
+Previously curated villages and existing records are preserved. Each new
+row has create and approval audits containing the inventory ID, source URL,
+retrieval time and response digest. The import does not infer a site from
+its nearest village or add information beyond the inventory description.
+
+The [village coverage report](../database/landmark-coverage.md) lists results
+across the entire demo directory. A missing record indicates no published
+match in this catalog.
+
+## Heritage, crop, school and history snapshots
+
+Run `npx tsx scripts/import-village-knowledge.mts` to preview the
+collections. Set `SEED_ADMIN_EMAIL` to an active administrator and append
+`--apply` to publish. The import joins by PCBS locality code, preserves
+existing titles and logs both creation and approval with source evidence.
+
+- The [GeoMOLG schools layer](https://orthophotos.geomolg.ps/adaptor/rest/services/Schools_02/MapServer/0)
+  is joined to uniquely matched community boundaries by point containment.
+  The catalog records the inventory listing and leaves current operating
+  status unspecified. Run `npx tsx scripts/prepare-school-facilities.mts` to
+  regenerate the snapshot.
+- Crop figures come from Table 22 of the [2021 agricultural census governorate
+  reports](https://microdata.pcbs.gov.ps/pcbs_2012/Publications_AR.aspx).
+  The extractor accepts rows with a unique bilingual locality match and
+  component totals that agree within rounding tolerance. It omits aggregated
+  and ambiguous rows. Place the official PDFs in `.tmp/farming-<book>.pdf`
+  and run `python scripts/prepare-agricultural-census.py` with pypdf installed.
+- Village-specific heritage entries cite the tourism ministry or UNESCO.
+- Historical events also use village-specific sources. Events with a known
+  period and no documented exact year store unknown year precision and
+  describe the period in the record text.
+
+See the [per-village coverage report](../database/knowledge-collection-coverage.md).
