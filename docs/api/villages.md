@@ -84,7 +84,8 @@ Open `/#villages`. Guests can browse; authenticated editors/reviewers/admins can
 The overview shows the real village count and most recently updated villages. Unimplemented population/source/heritage totals remain unavailable.
 
 Automated validation: 42 real PostgreSQL HTTP checks for villages, concurrent writes, audit rollback and retained soft-deleted children; existing auth/governorate/recovery checks also run. A separate real-browser/test-database pass covers creation, alias persistence, coordinate validation, stale-edit recovery, editing, filters, removal confirmation, mobile layout and sign-out. Synthetic test records are cleaned up; application data is not populated with test villages.
-# Geographic lookups
+
+## Geographic lookups
 
 Both lookups are public and use the active village’s stored coordinates. Unknown
 or removed villages return `404`. Villages awaiting coordinates return `409`.
@@ -106,14 +107,15 @@ in-flight calls for identical points, and one outbound call per ten seconds.
 That budget leaves headroom under the provider's published limits for a single
 instance. [Open-Meteo terms](https://open-meteo.com/en/terms)
 
-A provider `429` pauses outbound calls
-for at least one minute and honors a longer `Retry-After`. Failure or a full
+A provider `429` pauses outbound calls for at least one minute and honors a
+longer `Retry-After`. Failure or a full
 budget returns a structured `503`. A later request can try again after the
 cooldown. Automatic retries would extend latency and consume the same quota.
 The cache and budget are per process. A multi-replica deployment would need a
 shared budget and cache. Village details and browsing remain independent of the
 provider.
-# Sourced overview and naming origin
+
+## Sourced overview and naming origin
 
 POST and PUT accept `historicalOverview` (1–12,000 trimmed characters),
 `namingOrigin` (1–2,000 trimmed characters), and `overviewSourceId` (positive
@@ -124,4 +126,3 @@ fields during a location or identity edit preserves the stored narrative.
 Existing contributor roles, optimistic version checks and transactional audit
 apply. These fields are published with village metadata. For separately
 reviewed historical claims, use the [history collection](knowledge.md).
-

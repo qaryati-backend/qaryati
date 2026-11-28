@@ -113,10 +113,10 @@ No frontend code changed in this operation; live API coverage confirms data avai
 
 | Requirement area | Current status | Remaining work |
 | --- | --- | --- |
-| Village identity, names and administrative affiliation | Governorate/village APIs/UI and 360 source-matched rural localities with durable provenance | Sourceable naming origin, alternative-name search and review of remaining candidates/coverage. |
+| Village identity, names and administrative affiliation | Governorate/village APIs/UI, sourced naming origins and 360 rural localities with durable provenance | Alternative-name search, factual naming-origin curation and review of remaining candidates. |
 | Geography and relationships | Location, nearby villages, sourced elevation estimates | Curate vetted coordinates and additional geographic relationships. |
 | Population history with year/source/validation | Schema, APIs, review workflow, public-read rules and English village UI | Populate checked real data; larger source reconciliation/coverage. |
-| History, heritage, landmarks | Constrained model/migration, reviewed APIs and English village UI, audit/version/permission tests | Curate checked real content; sourced naming origin/overview and fuller reconciliation. |
+| History, heritage, landmarks | Sourced village overviews, reviewed collections and English village UI, audit/version/permission tests | Curate and reconcile factual content. |
 | Agriculture, economy and facilities | Constrained relational collections, reviewed APIs/UI, roles/audit/versioning and tests | Curate source-backed factual content and verify its coverage/currentness. |
 | Data sources and conflict strategy | Source API, population/knowledge review, separate source claims and locality provenance | Curated coverage and broader conflict-resolution decisions. |
 | Versioned REST, validation and errors | Auth/governorate routes under /api/v1 with DTO validation and error model | Apply conventions to remaining resources. |
