@@ -7,15 +7,18 @@ A Palestinian villages knowledge platform for the Advanced Software Engineering 
 - JWT sign-in, current database-backed roles, administrator account creation and local recovery; password resets invalidate old tokens.
 - Sourced PCBS governorate reference import, public search/sort/pagination and administrator-only creation.
 - Village identity/location, governorate affiliation, typed alternative names, public directory/details, editor/reviewer/admin writes, version-conflict protection and administrator-only logical removal.
+- Geographic proximity and source-attributed terrain elevation from a replaceable external provider. See [geographic lookups](docs/api/villages.md#geographic-lookups).
 - Bibliographic source creation/listing and sourced population history: drafts, reviewer/admin approval, reviewed-only public reads, version conflicts and retained removals. See [population API](docs/api/population.md).
 - Sourced history, landmarks and heritage with constrained categories/dates/coordinates, review, versioned writes, audit and English village panels. See [knowledge API](docs/api/knowledge.md).
 - Agriculture/economy and facilities with source-backed drafts/review, typed categories, optional facility coordinates and English village panels. See [economy/facilities API](docs/api/economy-facilities.md).
 - Transactional audit snapshots for important writes, input validation and consistent errors.
 - Real frontend workflows and isolated PostgreSQL integration tests.
 
-The complete course scope is **not finished**. Real sourced population data, sourced narratives, other knowledge collections, robust external API integration, application Docker packaging, agreed API documentation and mandatory load-testing/optimization work remain pending. See [requirements audit](docs/project-status.md).
+See the [requirements audit](docs/project-status.md) for remaining factual curation, API documentation acceptance and Git workflow.
 
 ## Local development
+
+For combined API and PostgreSQL startup, use [Local Docker deployment](docs/deployment.md). The separate database-only workflow below supports running the API directly on your workstation.
 
 Use Node.js 24 (the version tested locally), npm, and Docker Desktop with its engine running. PostgreSQL is published at `127.0.0.1:15432` to avoid the Windows PostgreSQL service on 5432.
 
@@ -59,7 +62,7 @@ npm test -- --runInBand
 
 For integration tests, create a separate test database, apply the same migrations using its connection configuration, then set TEST_DATABASE_URL and run `npm run test:e2e`. Its database name must differ from DATABASE_URL. The suite uses temporary synthetic accounts/records, validates auth/governorates/reference imports/recovery/villages and removes its own test data. Do not run it against the application database.
 
-`npm run start:prod` runs compiled `dist/main.js` with tsx because the existing TypeScript setup emits extensionless ESM imports. Keep `public/` beside the compiled application and run from the project directory. Only PostgreSQL is containerized so far.
+`npm run start:prod` runs compiled `dist/main.js` with tsx because the existing TypeScript setup emits extensionless ESM imports. Keep `public/` beside the compiled application and run from the project directory.
 
 ## Engineering documentation
 
@@ -68,7 +71,9 @@ For integration tests, create a separate test database, apply the same migration
 - [Authentication API and recovery](docs/api/auth.md)
 - [Governorates API](docs/api/governorates.md) and [reference provenance](docs/database/governorate-reference.md)
 - [Villages API, validation and version conflicts](docs/api/villages.md)
+- [OpenAPI 3.0 contract for import into Apidog](docs/api/openapi.yaml)
 - [Official locality import, sources and held records](docs/database/locality-import.md)
+- [k6 performance report and reproduction](docs/performance.md)
 - ADRs: [authentication](docs/adr/001-authentication.md), [village consistency](docs/adr/002-village-consistency.md), [modular monolith](docs/adr/003-modular-monolith.md)
 - [Frontend behavior](docs/frontend.md) and [course requirement checklist](docs/project-status.md)
 

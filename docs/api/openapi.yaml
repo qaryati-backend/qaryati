@@ -1,0 +1,592 @@
+openapi: 3.0.3
+info:
+  title: Qaryati API
+  version: 1.0.0
+  description: Palestinian villages knowledge API. Sign in with POST /auth/login and send the returned token as Authorization Bearer on protected operations.
+servers:
+  - url: http://localhost:3000/api/v1
+paths:
+  /:
+    get:
+      tags: ["Service"]
+      summary: "Check that the API responds"
+      security: []
+      responses: {"200":{"description":"Success","content":{"text/html":{"schema":{"type":"string","example":"Hello World!"}}}},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+  /auth/login:
+    post:
+      tags: ["Auth"]
+      summary: "Sign in and receive a 15-minute access token"
+      security: []
+      requestBody: {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Login"}}}}
+      responses: {"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Token"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"401":{"$ref":"#/components/responses/HTTP401"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+  /auth/me:
+    get:
+      tags: ["Auth"]
+      summary: "Read current account and role"
+      description: "Access: Any active authenticated user."
+      security: [{"BearerAuth":[]}]
+      responses: {"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/User"}}}},"401":{"$ref":"#/components/responses/HTTP401"},"403":{"$ref":"#/components/responses/HTTP403"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+  /auth/users:
+    post:
+      tags: ["Auth"]
+      summary: "Provision an account"
+      description: "Access: ADMIN."
+      security: [{"BearerAuth":[]}]
+      requestBody: {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/UserInput"}}}}
+      responses: {"201":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/User"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"401":{"$ref":"#/components/responses/HTTP401"},"403":{"$ref":"#/components/responses/HTTP403"},"409":{"$ref":"#/components/responses/HTTP409"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+  /governorates:
+    get:
+      tags: ["Governorates"]
+      summary: "List governorates"
+      security: []
+      parameters: [{"name":"page","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":10000,"default":1}},{"name":"limit","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":100,"default":20}},{"name":"q","in":"query","required":false,"schema":{"type":"string","minLength":0,"maxLength":100}},{"name":"sort","in":"query","required":false,"schema":{"type":"string","enum":["nameAr","nameEn"],"default":"nameEn"}},{"name":"order","in":"query","required":false,"schema":{"type":"string","enum":["asc","desc"],"default":"asc"}}]
+      responses: {"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/GovernoratePage"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+    post:
+      tags: ["Governorates"]
+      summary: "Create a governorate"
+      description: "Access: ADMIN."
+      security: [{"BearerAuth":[]}]
+      requestBody: {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/GovernorateInput"}}}}
+      responses: {"201":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Governorate"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"401":{"$ref":"#/components/responses/HTTP401"},"403":{"$ref":"#/components/responses/HTTP403"},"409":{"$ref":"#/components/responses/HTTP409"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+  /governorates/{id}:
+    get:
+      tags: ["Governorates"]
+      summary: "Read a governorate"
+      security: []
+      parameters: [{"name":"id","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}}]
+      responses: {"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Governorate"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"404":{"$ref":"#/components/responses/HTTP404"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+  /villages:
+    get:
+      tags: ["Villages"]
+      summary: "List active villages"
+      security: []
+      parameters: [{"name":"page","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":10000,"default":1}},{"name":"limit","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":100,"default":20}},{"name":"q","in":"query","required":false,"schema":{"type":"string","minLength":0,"maxLength":100}},{"name":"sort","in":"query","required":false,"schema":{"type":"string","enum":["nameAr","nameEn","updatedAt"],"default":"nameEn"}},{"name":"order","in":"query","required":false,"schema":{"type":"string","enum":["asc","desc"],"default":"asc"}},{"name":"governorateId","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":2147483647}}]
+      responses: {"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/VillagePage"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+    post:
+      tags: ["Villages"]
+      summary: "Create a village and its aliases"
+      description: "Coordinates are optional and must be supplied as a pair. The three narrative fields form one optional, source-backed group. Supply all three, using null for absent values. Access: ADMIN, EDITOR or REVIEWER."
+      security: [{"BearerAuth":[]}]
+      requestBody: {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/VillageInput"}}}}
+      responses: {"201":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/VillageDetail"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"401":{"$ref":"#/components/responses/HTTP401"},"403":{"$ref":"#/components/responses/HTTP403"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+  /villages/{id}:
+    get:
+      tags: ["Villages"]
+      summary: "Read an active village and its import references"
+      security: []
+      parameters: [{"name":"id","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}}]
+      responses: {"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/VillageDetail"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"404":{"$ref":"#/components/responses/HTTP404"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+    put:
+      tags: ["Villages"]
+      summary: "Update a village using its current version"
+      description: "Coordinates are optional and must be supplied as a pair. The three narrative fields form one optional, source-backed group. Supply all three, using null for absent values. Omission preserves the existing narrative. Access: ADMIN, EDITOR or REVIEWER."
+      security: [{"BearerAuth":[]}]
+      parameters: [{"name":"id","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}}]
+      requestBody: {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/VillageUpdate"}}}}
+      responses: {"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/VillageDetail"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"401":{"$ref":"#/components/responses/HTTP401"},"403":{"$ref":"#/components/responses/HTTP403"},"404":{"$ref":"#/components/responses/HTTP404"},"409":{"$ref":"#/components/responses/HTTP409"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+    delete:
+      tags: ["Villages"]
+      summary: "Soft-remove a village using its current version"
+      description: "Access: ADMIN."
+      security: [{"BearerAuth":[]}]
+      parameters: [{"name":"id","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}}]
+      requestBody: {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Version"}}}}
+      responses: {"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Deleted"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"401":{"$ref":"#/components/responses/HTTP401"},"403":{"$ref":"#/components/responses/HTTP403"},"404":{"$ref":"#/components/responses/HTTP404"},"409":{"$ref":"#/components/responses/HTTP409"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+  /villages/{id}/nearby:
+    get:
+      tags: ["Villages"]
+      summary: "List nearby villages with coordinates"
+      security: []
+      parameters: [{"name":"id","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}},{"name":"radiusKm","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":100,"default":25}},{"name":"limit","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":50,"default":10}}]
+      responses: {"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Nearby"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"404":{"$ref":"#/components/responses/HTTP404"},"409":{"$ref":"#/components/responses/HTTP409"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+  /villages/{id}/elevation:
+    get:
+      tags: ["Villages"]
+      summary: "Estimate terrain elevation from stored coordinates"
+      security: []
+      parameters: [{"name":"id","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}}]
+      responses: {"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Elevation"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"404":{"$ref":"#/components/responses/HTTP404"},"409":{"$ref":"#/components/responses/HTTP409"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"},"503":{"$ref":"#/components/responses/HTTP503"}}
+  /sources:
+    get:
+      tags: ["Sources"]
+      summary: "List bibliographic sources"
+      security: []
+      parameters: [{"name":"page","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":10000,"default":1}},{"name":"limit","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":100,"default":20}}]
+      responses: {"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/SourcePage"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+    post:
+      tags: ["Sources"]
+      summary: "Create a bibliographic source"
+      description: "Requires a source URL or bibliographic reference. Access: ADMIN, EDITOR or REVIEWER."
+      security: [{"BearerAuth":[]}]
+      requestBody: {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/SourceInput"}}}}
+      responses: {"201":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Source"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"401":{"$ref":"#/components/responses/HTTP401"},"403":{"$ref":"#/components/responses/HTTP403"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+  /villages/{villageId}/population:
+    get:
+      tags: ["Population"]
+      summary: "List verified records"
+      security: []
+      parameters: [{"name":"villageId","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}},{"name":"page","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":10000,"default":1}},{"name":"limit","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":100,"default":20}}]
+      responses: {"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/PopulationPage"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"404":{"$ref":"#/components/responses/HTTP404"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+    post:
+      tags: ["Population"]
+      summary: "Create a sourced draft"
+      description: "Reference year must be current or earlier. Separate sources for the same year coexist. Access: ADMIN, EDITOR or REVIEWER."
+      security: [{"BearerAuth":[]}]
+      parameters: [{"name":"villageId","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}}]
+      requestBody: {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PopulationInput"}}}}
+      responses: {"201":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Population"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"401":{"$ref":"#/components/responses/HTTP401"},"403":{"$ref":"#/components/responses/HTTP403"},"404":{"$ref":"#/components/responses/HTTP404"},"409":{"$ref":"#/components/responses/HTTP409"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+  /villages/{villageId}/population/manage:
+    get:
+      tags: ["Population"]
+      summary: "List drafts and verified records"
+      description: "Access: ADMIN, EDITOR or REVIEWER."
+      security: [{"BearerAuth":[]}]
+      parameters: [{"name":"villageId","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}},{"name":"page","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":10000,"default":1}},{"name":"limit","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":100,"default":20}}]
+      responses: {"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/PopulationPage"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"401":{"$ref":"#/components/responses/HTTP401"},"403":{"$ref":"#/components/responses/HTTP403"},"404":{"$ref":"#/components/responses/HTTP404"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+  /villages/{villageId}/population/{id}:
+    put:
+      tags: ["Population"]
+      summary: "Replace a record and return it to draft"
+      description: "Reference year must be current or earlier. Separate sources for the same year coexist. Access: ADMIN, EDITOR or REVIEWER."
+      security: [{"BearerAuth":[]}]
+      parameters: [{"name":"villageId","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}},{"name":"id","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}}]
+      requestBody: {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PopulationUpdate"}}}}
+      responses: {"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Population"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"401":{"$ref":"#/components/responses/HTTP401"},"403":{"$ref":"#/components/responses/HTTP403"},"404":{"$ref":"#/components/responses/HTTP404"},"409":{"$ref":"#/components/responses/HTTP409"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+    delete:
+      tags: ["Population"]
+      summary: "Soft-remove a record"
+      description: "Access: ADMIN."
+      security: [{"BearerAuth":[]}]
+      parameters: [{"name":"villageId","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}},{"name":"id","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}}]
+      requestBody: {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Version"}}}}
+      responses: {"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Population"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"401":{"$ref":"#/components/responses/HTTP401"},"403":{"$ref":"#/components/responses/HTTP403"},"404":{"$ref":"#/components/responses/HTTP404"},"409":{"$ref":"#/components/responses/HTTP409"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+  /villages/{villageId}/population/{id}/verify:
+    post:
+      tags: ["Population"]
+      summary: "Verify a draft"
+      description: "Access: ADMIN or REVIEWER."
+      security: [{"BearerAuth":[]}]
+      parameters: [{"name":"villageId","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}},{"name":"id","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}}]
+      requestBody: {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Version"}}}}
+      responses: {"201":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Population"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"401":{"$ref":"#/components/responses/HTTP401"},"403":{"$ref":"#/components/responses/HTTP403"},"404":{"$ref":"#/components/responses/HTTP404"},"409":{"$ref":"#/components/responses/HTTP409"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+  /villages/{villageId}/knowledge/{kind}:
+    get:
+      tags: ["Knowledge"]
+      summary: "List verified records"
+      security: []
+      parameters: [{"name":"villageId","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}},{"name":"kind","in":"path","required":true,"schema":{"type":"string","enum":["history","landmarks","heritage","economy","facilities"]}},{"name":"page","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":10000,"default":1}},{"name":"limit","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":100,"default":20}}]
+      responses: {"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/KnowledgePage"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"404":{"$ref":"#/components/responses/HTTP404"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+    post:
+      tags: ["Knowledge"]
+      summary: "Create a sourced draft"
+      description: "Dates, category and coordinate rules depend on the route kind. See the knowledge and economy/facilities guides. Access: ADMIN, EDITOR or REVIEWER."
+      security: [{"BearerAuth":[]}]
+      parameters: [{"name":"villageId","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}},{"name":"kind","in":"path","required":true,"schema":{"type":"string","enum":["history","landmarks","heritage","economy","facilities"]}}]
+      requestBody: {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/KnowledgeInput"}}}}
+      responses: {"201":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Knowledge"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"401":{"$ref":"#/components/responses/HTTP401"},"403":{"$ref":"#/components/responses/HTTP403"},"404":{"$ref":"#/components/responses/HTTP404"},"409":{"$ref":"#/components/responses/HTTP409"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+  /villages/{villageId}/knowledge/{kind}/manage:
+    get:
+      tags: ["Knowledge"]
+      summary: "List drafts and verified records"
+      description: "Access: ADMIN, EDITOR or REVIEWER."
+      security: [{"BearerAuth":[]}]
+      parameters: [{"name":"villageId","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}},{"name":"kind","in":"path","required":true,"schema":{"type":"string","enum":["history","landmarks","heritage","economy","facilities"]}},{"name":"page","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":10000,"default":1}},{"name":"limit","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":100,"default":20}}]
+      responses: {"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/KnowledgePage"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"401":{"$ref":"#/components/responses/HTTP401"},"403":{"$ref":"#/components/responses/HTTP403"},"404":{"$ref":"#/components/responses/HTTP404"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+  /villages/{villageId}/knowledge/{kind}/{id}:
+    put:
+      tags: ["Knowledge"]
+      summary: "Replace a record and return it to draft"
+      description: "Dates, category and coordinate rules depend on the route kind. See the knowledge and economy/facilities guides. Access: ADMIN, EDITOR or REVIEWER."
+      security: [{"BearerAuth":[]}]
+      parameters: [{"name":"villageId","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}},{"name":"kind","in":"path","required":true,"schema":{"type":"string","enum":["history","landmarks","heritage","economy","facilities"]}},{"name":"id","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}}]
+      requestBody: {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/KnowledgeUpdate"}}}}
+      responses: {"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Knowledge"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"401":{"$ref":"#/components/responses/HTTP401"},"403":{"$ref":"#/components/responses/HTTP403"},"404":{"$ref":"#/components/responses/HTTP404"},"409":{"$ref":"#/components/responses/HTTP409"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+    delete:
+      tags: ["Knowledge"]
+      summary: "Soft-remove a record"
+      description: "Access: ADMIN."
+      security: [{"BearerAuth":[]}]
+      parameters: [{"name":"villageId","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}},{"name":"kind","in":"path","required":true,"schema":{"type":"string","enum":["history","landmarks","heritage","economy","facilities"]}},{"name":"id","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}}]
+      requestBody: {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Version"}}}}
+      responses: {"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Knowledge"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"401":{"$ref":"#/components/responses/HTTP401"},"403":{"$ref":"#/components/responses/HTTP403"},"404":{"$ref":"#/components/responses/HTTP404"},"409":{"$ref":"#/components/responses/HTTP409"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+  /villages/{villageId}/knowledge/{kind}/{id}/verify:
+    post:
+      tags: ["Knowledge"]
+      summary: "Verify a draft"
+      description: "Access: ADMIN or REVIEWER."
+      security: [{"BearerAuth":[]}]
+      parameters: [{"name":"villageId","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}},{"name":"kind","in":"path","required":true,"schema":{"type":"string","enum":["history","landmarks","heritage","economy","facilities"]}},{"name":"id","in":"path","required":true,"schema":{"type":"integer","minimum":1,"maximum":2147483647}}]
+      requestBody: {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Version"}}}}
+      responses: {"201":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Knowledge"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"401":{"$ref":"#/components/responses/HTTP401"},"403":{"$ref":"#/components/responses/HTTP403"},"404":{"$ref":"#/components/responses/HTTP404"},"409":{"$ref":"#/components/responses/HTTP409"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+components:
+  securitySchemes:
+    BearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    HTTP400: {"description":"Invalid request","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"},"example":{"error":{"statusCode":400,"message":"Invalid request"}}}}}
+    HTTP401: {"description":"Authentication required or credentials invalid","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"},"example":{"error":{"statusCode":401,"message":"Authentication required or credentials invalid"}}}}}
+    HTTP403: {"description":"Insufficient role","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"},"example":{"error":{"statusCode":403,"message":"Insufficient role"}}}}}
+    HTTP404: {"description":"Resource missing or removed","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"},"example":{"error":{"statusCode":404,"message":"Resource missing or removed"}}}}}
+    HTTP409: {"description":"Conflict or unavailable coordinates","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"},"example":{"error":{"statusCode":409,"message":"Conflict or unavailable coordinates"}}}}}
+    HTTP429: {"description":"Too many requests","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"},"example":{"error":{"statusCode":429,"message":"Too many requests"}}}}}
+    HTTP500: {"description":"Internal server error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"},"example":{"error":{"statusCode":500,"message":"Internal server error"}}}}}
+    HTTP503: {"description":"Elevation provider temporarily unavailable","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"},"example":{"error":{"statusCode":503,"message":"Elevation provider temporarily unavailable"}}}}}
+  schemas:
+    Error:
+      type: "object"
+      additionalProperties: false
+      required: ["error"]
+      properties:
+        error: {"type":"object","additionalProperties":false,"required":["statusCode","message"],"properties":{"statusCode":{"type":"integer","minimum":400,"maximum":599},"message":{"oneOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]}}}
+    Login:
+      type: "object"
+      additionalProperties: false
+      required: ["email","password"]
+      properties:
+        email: {"type":"string","minLength":1,"maxLength":254,"format":"email","example":"editor@example.org"}
+        password: {"type":"string","minLength":1,"maxLength":128,"format":"password"}
+    Token:
+      type: "object"
+      additionalProperties: false
+      required: ["accessToken","tokenType","expiresIn"]
+      properties:
+        accessToken: {"type":"string"}
+        tokenType: {"type":"string","enum":["Bearer"]}
+        expiresIn: {"type":"integer","example":900}
+    UserInput:
+      type: "object"
+      additionalProperties: false
+      required: ["email","displayName","role","password"]
+      properties:
+        email: {"type":"string","minLength":1,"maxLength":254,"format":"email","example":"editor@example.org"}
+        displayName: {"type":"string","minLength":1,"maxLength":100}
+        role: {"type":"string","enum":["ADMIN","EDITOR","REVIEWER"]}
+        password: {"type":"string","minLength":12,"maxLength":128,"format":"password"}
+    User:
+      type: "object"
+      additionalProperties: false
+      required: ["id","email","displayName","role"]
+      properties:
+        id: {"type":"integer","minimum":1,"maximum":2147483647}
+        email: {"type":"string","minLength":1,"maxLength":254,"format":"email","example":"editor@example.org"}
+        displayName: {"type":"string","minLength":1,"maxLength":100}
+        role: {"type":"string","enum":["ADMIN","EDITOR","REVIEWER"]}
+    GovernorateInput:
+      type: "object"
+      additionalProperties: false
+      required: ["nameAr"]
+      properties:
+        nameAr: {"type":"string","minLength":1,"maxLength":100,"example":"رام الله والبيرة"}
+        nameEn: {"type":"string","minLength":1,"maxLength":100,"nullable":true}
+    Governorate:
+      type: "object"
+      additionalProperties: false
+      required: ["id","nameAr","nameEn","createdAt","updatedAt"]
+      properties:
+        id: {"type":"integer","minimum":1,"maximum":2147483647}
+        nameAr: {"type":"string","minLength":1,"maxLength":100,"example":"رام الله والبيرة"}
+        nameEn: {"type":"string","minLength":1,"maxLength":100,"nullable":true}
+        createdAt: {"type":"string","format":"date-time"}
+        updatedAt: {"type":"string","format":"date-time"}
+    AliasInput:
+      type: "object"
+      additionalProperties: false
+      required: ["name","kind"]
+      properties:
+        name: {"type":"string","minLength":1,"maxLength":150}
+        kind: {"type":"string","enum":["ALTERNATIVE","TRANSLITERATION","FORMER","HISTORICAL"]}
+        language: {"type":"string","minLength":1,"maxLength":35,"nullable":true}
+    Alias:
+      type: "object"
+      additionalProperties: false
+      required: ["id","villageId","name","kind","language","createdAt","updatedAt"]
+      properties:
+        id: {"type":"integer","minimum":1,"maximum":2147483647}
+        villageId: {"type":"integer","minimum":1,"maximum":2147483647}
+        name: {"type":"string","minLength":1,"maxLength":150}
+        kind: {"type":"string","enum":["ALTERNATIVE","TRANSLITERATION","FORMER","HISTORICAL"]}
+        language: {"type":"string","minLength":1,"maxLength":35,"nullable":true}
+        createdAt: {"type":"string","format":"date-time"}
+        updatedAt: {"type":"string","format":"date-time"}
+    VillageInput:
+      type: "object"
+      additionalProperties: false
+      required: ["nameAr","governorateId"]
+      properties:
+        nameAr: {"type":"string","minLength":1,"maxLength":150,"example":"قرية للاختبار"}
+        nameEn: {"type":"string","minLength":0,"maxLength":150,"nullable":true}
+        governorateId: {"type":"integer","minimum":1,"maximum":2147483647}
+        localAuthority: {"type":"string","minLength":0,"maxLength":200,"nullable":true}
+        locationDescription: {"type":"string","minLength":0,"maxLength":2000,"nullable":true}
+        latitude: {"type":"number","minimum":-90,"maximum":90,"nullable":true}
+        longitude: {"type":"number","minimum":-180,"maximum":180,"nullable":true}
+        elevationMeters: {"type":"number","nullable":true}
+        landAreaKm2: {"type":"number","minimum":1e-9,"nullable":true}
+        historicalOverview: {"type":"string","minLength":1,"maxLength":12000,"nullable":true}
+        namingOrigin: {"type":"string","minLength":1,"maxLength":2000,"nullable":true}
+        overviewSourceId: {"type":"integer","minimum":1,"maximum":2147483647,"nullable":true}
+        aliases: {"type":"array","items":{"$ref":"#/components/schemas/AliasInput"},"maxItems":30}
+    VillageUpdate:
+      type: "object"
+      additionalProperties: false
+      required: ["nameAr","governorateId","version"]
+      properties:
+        nameAr: {"type":"string","minLength":1,"maxLength":150,"example":"قرية للاختبار"}
+        nameEn: {"type":"string","minLength":0,"maxLength":150,"nullable":true}
+        governorateId: {"type":"integer","minimum":1,"maximum":2147483647}
+        localAuthority: {"type":"string","minLength":0,"maxLength":200,"nullable":true}
+        locationDescription: {"type":"string","minLength":0,"maxLength":2000,"nullable":true}
+        latitude: {"type":"number","minimum":-90,"maximum":90,"nullable":true}
+        longitude: {"type":"number","minimum":-180,"maximum":180,"nullable":true}
+        elevationMeters: {"type":"number","nullable":true}
+        landAreaKm2: {"type":"number","minimum":1e-9,"nullable":true}
+        historicalOverview: {"type":"string","minLength":1,"maxLength":12000,"nullable":true}
+        namingOrigin: {"type":"string","minLength":1,"maxLength":2000,"nullable":true}
+        overviewSourceId: {"type":"integer","minimum":1,"maximum":2147483647,"nullable":true}
+        aliases: {"type":"array","items":{"$ref":"#/components/schemas/AliasInput"},"maxItems":30}
+        version: {"type":"integer","minimum":1,"maximum":2147483646}
+    Village:
+      type: "object"
+      additionalProperties: false
+      required: ["nameAr","nameEn","governorateId","localAuthority","locationDescription","latitude","longitude","elevationMeters","landAreaKm2","historicalOverview","namingOrigin","overviewSourceId","id","version","governorate","aliases","createdAt","updatedAt","deletedAt"]
+      properties:
+        nameAr: {"type":"string","minLength":1,"maxLength":150,"example":"قرية للاختبار"}
+        nameEn: {"type":"string","minLength":0,"maxLength":150,"nullable":true}
+        governorateId: {"type":"integer","minimum":1,"maximum":2147483647}
+        localAuthority: {"type":"string","minLength":0,"maxLength":200,"nullable":true}
+        locationDescription: {"type":"string","minLength":0,"maxLength":2000,"nullable":true}
+        latitude: {"type":"number","minimum":-90,"maximum":90,"nullable":true}
+        longitude: {"type":"number","minimum":-180,"maximum":180,"nullable":true}
+        elevationMeters: {"type":"number","nullable":true}
+        landAreaKm2: {"type":"number","minimum":1e-9,"nullable":true}
+        historicalOverview: {"type":"string","minLength":1,"maxLength":12000,"nullable":true}
+        namingOrigin: {"type":"string","minLength":1,"maxLength":2000,"nullable":true}
+        overviewSourceId: {"type":"integer","minimum":1,"maximum":2147483647,"nullable":true}
+        id: {"type":"integer","minimum":1,"maximum":2147483647}
+        version: {"type":"integer","minimum":1,"maximum":2147483646}
+        governorate: {"$ref":"#/components/schemas/Governorate"}
+        aliases: {"type":"array","items":{"$ref":"#/components/schemas/Alias"}}
+        createdAt: {"type":"string","format":"date-time"}
+        updatedAt: {"type":"string","format":"date-time"}
+        deletedAt: {"type":"string","format":"date-time","nullable":true}
+    VillageDetail:
+      type: "object"
+      additionalProperties: false
+      required: ["nameAr","nameEn","governorateId","localAuthority","locationDescription","latitude","longitude","elevationMeters","landAreaKm2","historicalOverview","namingOrigin","overviewSourceId","id","version","governorate","aliases","createdAt","updatedAt","deletedAt","references"]
+      properties:
+        nameAr: {"type":"string","minLength":1,"maxLength":150,"example":"قرية للاختبار"}
+        nameEn: {"type":"string","minLength":0,"maxLength":150,"nullable":true}
+        governorateId: {"type":"integer","minimum":1,"maximum":2147483647}
+        localAuthority: {"type":"string","minLength":0,"maxLength":200,"nullable":true}
+        locationDescription: {"type":"string","minLength":0,"maxLength":2000,"nullable":true}
+        latitude: {"type":"number","minimum":-90,"maximum":90,"nullable":true}
+        longitude: {"type":"number","minimum":-180,"maximum":180,"nullable":true}
+        elevationMeters: {"type":"number","nullable":true}
+        landAreaKm2: {"type":"number","minimum":1e-9,"nullable":true}
+        historicalOverview: {"type":"string","minLength":1,"maxLength":12000,"nullable":true}
+        namingOrigin: {"type":"string","minLength":1,"maxLength":2000,"nullable":true}
+        overviewSourceId: {"type":"integer","minimum":1,"maximum":2147483647,"nullable":true}
+        id: {"type":"integer","minimum":1,"maximum":2147483647}
+        version: {"type":"integer","minimum":1,"maximum":2147483646}
+        governorate: {"$ref":"#/components/schemas/Governorate"}
+        aliases: {"type":"array","items":{"$ref":"#/components/schemas/Alias"}}
+        createdAt: {"type":"string","format":"date-time"}
+        updatedAt: {"type":"string","format":"date-time"}
+        deletedAt: {"type":"string","format":"date-time","nullable":true}
+        references: {"type":"array","items":{"$ref":"#/components/schemas/VillageReference"}}
+    VillageReference:
+      type: "object"
+      additionalProperties: false
+      required: ["provider","externalCode","sourceId","sourceType","referenceYear","evidence","source"]
+      properties:
+        provider: {"type":"string","minLength":1,"maxLength":200}
+        externalCode: {"type":"string","minLength":6,"maxLength":6}
+        sourceId: {"type":"integer","minimum":1,"maximum":2147483647}
+        sourceType: {"type":"string","enum":["RURAL"]}
+        referenceYear: {"type":"integer","minimum":1,"maximum":2147483647}
+        evidence: {"type":"object","additionalProperties":true}
+        source: {"type":"object","additionalProperties":false,"required":["id","title","url","publisher","publicationYear"],"properties":{"id":{"type":"integer","minimum":1,"maximum":2147483647},"title":{"type":"string","minLength":1,"maxLength":300},"url":{"type":"string","minLength":1,"maxLength":2000,"format":"uri","nullable":true},"publisher":{"type":"string","minLength":1,"maxLength":200,"nullable":true},"publicationYear":{"type":"integer","minimum":1,"maximum":2147483647,"nullable":true}}}
+    Nearby:
+      type: "object"
+      additionalProperties: false
+      required: ["villageId","radiusKm","items"]
+      properties:
+        villageId: {"type":"integer","minimum":1,"maximum":2147483647}
+        radiusKm: {"type":"integer","minimum":1,"maximum":100}
+        items: {"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","nameAr","nameEn","distanceKm"],"properties":{"id":{"type":"integer","minimum":1,"maximum":2147483647},"nameAr":{"type":"string","minLength":1,"maxLength":150,"example":"قرية للاختبار"},"nameEn":{"type":"string","minLength":0,"maxLength":150,"nullable":true},"distanceKm":{"type":"number","minimum":0}}},"maxItems":50}
+    Elevation:
+      type: "object"
+      additionalProperties: false
+      required: ["villageId","latitude","longitude","elevationMeters","source","sourceUrl"]
+      properties:
+        villageId: {"type":"integer","minimum":1,"maximum":2147483647}
+        latitude: {"type":"number","minimum":-90,"maximum":90}
+        longitude: {"type":"number","minimum":-180,"maximum":180}
+        elevationMeters: {"type":"number"}
+        source: {"type":"string"}
+        sourceUrl: {"type":"string","format":"uri"}
+    Deleted:
+      type: "object"
+      additionalProperties: false
+      required: ["id","deleted"]
+      properties:
+        id: {"type":"integer","minimum":1,"maximum":2147483647}
+        deleted: {"type":"boolean","enum":[true]}
+    Version:
+      type: "object"
+      additionalProperties: false
+      required: ["version"]
+      properties:
+        version: {"type":"integer","minimum":1,"maximum":2147483646}
+    SourceInput:
+      type: "object"
+      additionalProperties: false
+      required: ["title"]
+      properties:
+        title: {"type":"string","minLength":1,"maxLength":300}
+        publisher: {"type":"string","minLength":1,"maxLength":200,"nullable":true}
+        url: {"type":"string","minLength":1,"maxLength":2000,"format":"uri","nullable":true}
+        publicationYear: {"type":"integer","minimum":1,"maximum":2147483647,"nullable":true}
+        referenceText: {"type":"string","minLength":1,"maxLength":3000,"nullable":true}
+    Source:
+      type: "object"
+      additionalProperties: false
+      required: ["id","title","publisher","url","publicationYear","referenceText","accessedAt","createdAt","updatedAt"]
+      properties:
+        id: {"type":"integer","minimum":1,"maximum":2147483647}
+        title: {"type":"string","minLength":1,"maxLength":300}
+        publisher: {"type":"string","minLength":1,"maxLength":200,"nullable":true}
+        url: {"type":"string","minLength":1,"maxLength":2000,"format":"uri","nullable":true}
+        publicationYear: {"type":"integer","minimum":1,"maximum":2147483647,"nullable":true}
+        referenceText: {"type":"string","minLength":1,"maxLength":3000,"nullable":true}
+        accessedAt: {"type":"string","format":"date-time","nullable":true}
+        createdAt: {"type":"string","format":"date-time"}
+        updatedAt: {"type":"string","format":"date-time"}
+    PopulationInput:
+      type: "object"
+      additionalProperties: false
+      required: ["sourceId","population","referenceYear"]
+      properties:
+        sourceId: {"type":"integer","minimum":1,"maximum":2147483647}
+        population: {"type":"integer","minimum":0,"maximum":2147483647}
+        referenceYear: {"type":"integer","minimum":1,"maximum":2147483647}
+        notes: {"type":"string","minLength":1,"maxLength":2000,"nullable":true}
+    PopulationUpdate:
+      type: "object"
+      additionalProperties: false
+      required: ["sourceId","population","referenceYear","version"]
+      properties:
+        sourceId: {"type":"integer","minimum":1,"maximum":2147483647}
+        population: {"type":"integer","minimum":0,"maximum":2147483647}
+        referenceYear: {"type":"integer","minimum":1,"maximum":2147483647}
+        notes: {"type":"string","minLength":1,"maxLength":2000,"nullable":true}
+        version: {"type":"integer","minimum":1,"maximum":2147483646}
+    Population:
+      type: "object"
+      additionalProperties: false
+      required: ["id","villageId","sourceId","population","referenceYear","notes","status","verifiedAt","deletedAt","version","createdAt","updatedAt"]
+      properties:
+        id: {"type":"integer","minimum":1,"maximum":2147483647}
+        villageId: {"type":"integer","minimum":1,"maximum":2147483647}
+        sourceId: {"type":"integer","minimum":1,"maximum":2147483647}
+        population: {"type":"integer","minimum":0,"maximum":2147483647}
+        referenceYear: {"type":"integer","minimum":1,"maximum":2147483647}
+        notes: {"type":"string","minLength":1,"maxLength":2000,"nullable":true}
+        status: {"type":"string","enum":["DRAFT","VERIFIED"]}
+        verifiedAt: {"type":"string","format":"date-time","nullable":true}
+        deletedAt: {"type":"string","format":"date-time","nullable":true}
+        version: {"type":"integer","minimum":1,"maximum":2147483646}
+        createdAt: {"type":"string","format":"date-time"}
+        updatedAt: {"type":"string","format":"date-time"}
+    KnowledgeInput:
+      type: "object"
+      additionalProperties: false
+      required: ["sourceId","title","description"]
+      properties:
+        sourceId: {"type":"integer","minimum":1,"maximum":2147483647}
+        title: {"type":"string","minLength":1,"maxLength":250}
+        description: {"type":"string","minLength":1,"maxLength":12000}
+        category: {"type":"string","minLength":1,"maxLength":40,"nullable":true}
+        year: {"type":"integer","minimum":-2147483647,"maximum":2147483647,"nullable":true}
+        datePrecision: {"type":"string","enum":["YEAR","UNKNOWN"],"nullable":true}
+        latitude: {"type":"number","minimum":-90,"maximum":90,"nullable":true}
+        longitude: {"type":"number","minimum":-180,"maximum":180,"nullable":true}
+    KnowledgeUpdate:
+      type: "object"
+      additionalProperties: false
+      required: ["sourceId","title","description","version"]
+      properties:
+        sourceId: {"type":"integer","minimum":1,"maximum":2147483647}
+        title: {"type":"string","minLength":1,"maxLength":250}
+        description: {"type":"string","minLength":1,"maxLength":12000}
+        category: {"type":"string","minLength":1,"maxLength":40,"nullable":true}
+        year: {"type":"integer","minimum":-2147483647,"maximum":2147483647,"nullable":true}
+        datePrecision: {"type":"string","enum":["YEAR","UNKNOWN"],"nullable":true}
+        latitude: {"type":"number","minimum":-90,"maximum":90,"nullable":true}
+        longitude: {"type":"number","minimum":-180,"maximum":180,"nullable":true}
+        version: {"type":"integer","minimum":1,"maximum":2147483646}
+    Knowledge:
+      type: "object"
+      additionalProperties: false
+      required: ["id","villageId","kind","sourceId","title","description","category","year","datePrecision","latitude","longitude","status","verifiedAt","deletedAt","version","createdAt","updatedAt"]
+      properties:
+        id: {"type":"integer","minimum":1,"maximum":2147483647}
+        villageId: {"type":"integer","minimum":1,"maximum":2147483647}
+        kind: {"type":"string","enum":["history","landmarks","heritage","economy","facilities"]}
+        sourceId: {"type":"integer","minimum":1,"maximum":2147483647}
+        title: {"type":"string","minLength":1,"maxLength":250}
+        description: {"type":"string","minLength":1,"maxLength":12000}
+        category: {"type":"string","minLength":1,"maxLength":40,"nullable":true}
+        year: {"type":"integer","minimum":-2147483647,"maximum":2147483647,"nullable":true}
+        datePrecision: {"type":"string","enum":["YEAR","UNKNOWN"],"nullable":true}
+        latitude: {"type":"number","minimum":-90,"maximum":90,"nullable":true}
+        longitude: {"type":"number","minimum":-180,"maximum":180,"nullable":true}
+        status: {"type":"string","enum":["DRAFT","VERIFIED"]}
+        verifiedAt: {"type":"string","format":"date-time","nullable":true}
+        deletedAt: {"type":"string","format":"date-time","nullable":true}
+        version: {"type":"integer","minimum":1,"maximum":2147483646}
+        createdAt: {"type":"string","format":"date-time"}
+        updatedAt: {"type":"string","format":"date-time"}
+    PageMeta:
+      type: "object"
+      additionalProperties: false
+      required: ["page","limit","total","totalPages"]
+      properties:
+        page: {"type":"integer","minimum":1,"maximum":10000}
+        limit: {"type":"integer","minimum":1,"maximum":100}
+        total: {"type":"integer","minimum":0}
+        totalPages: {"type":"integer","minimum":0}
+    GovernoratePage:
+      type: "object"
+      additionalProperties: false
+      required: ["data","meta"]
+      properties:
+        data: {"type":"array","items":{"$ref":"#/components/schemas/Governorate"}}
+        meta: {"$ref":"#/components/schemas/PageMeta"}
+    VillagePage:
+      type: "object"
+      additionalProperties: false
+      required: ["data","meta"]
+      properties:
+        data: {"type":"array","items":{"$ref":"#/components/schemas/Village"}}
+        meta: {"$ref":"#/components/schemas/PageMeta"}
+    SourcePage:
+      type: "object"
+      additionalProperties: false
+      required: ["data","meta"]
+      properties:
+        data: {"type":"array","items":{"$ref":"#/components/schemas/Source"}}
+        meta: {"$ref":"#/components/schemas/PageMeta"}
+    PopulationPage:
+      type: "object"
+      additionalProperties: false
+      required: ["data","meta"]
+      properties:
+        data: {"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","villageId","sourceId","population","referenceYear","notes","status","verifiedAt","deletedAt","version","createdAt","updatedAt","source"],"properties":{"id":{"type":"integer","minimum":1,"maximum":2147483647},"villageId":{"type":"integer","minimum":1,"maximum":2147483647},"sourceId":{"type":"integer","minimum":1,"maximum":2147483647},"population":{"type":"integer","minimum":0,"maximum":2147483647},"referenceYear":{"type":"integer","minimum":1,"maximum":2147483647},"notes":{"type":"string","minLength":1,"maxLength":2000,"nullable":true},"status":{"type":"string","enum":["DRAFT","VERIFIED"]},"verifiedAt":{"type":"string","format":"date-time","nullable":true},"deletedAt":{"type":"string","format":"date-time","nullable":true},"version":{"type":"integer","minimum":1,"maximum":2147483646},"createdAt":{"type":"string","format":"date-time"},"updatedAt":{"type":"string","format":"date-time"},"source":{"$ref":"#/components/schemas/Source"}}}}
+        meta: {"$ref":"#/components/schemas/PageMeta"}
+    KnowledgePage:
+      type: "object"
+      additionalProperties: false
+      required: ["data","meta"]
+      properties:
+        data: {"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","villageId","kind","sourceId","title","description","category","year","datePrecision","latitude","longitude","status","verifiedAt","deletedAt","version","createdAt","updatedAt","source"],"properties":{"id":{"type":"integer","minimum":1,"maximum":2147483647},"villageId":{"type":"integer","minimum":1,"maximum":2147483647},"kind":{"type":"string","enum":["history","landmarks","heritage","economy","facilities"]},"sourceId":{"type":"integer","minimum":1,"maximum":2147483647},"title":{"type":"string","minLength":1,"maxLength":250},"description":{"type":"string","minLength":1,"maxLength":12000},"category":{"type":"string","minLength":1,"maxLength":40,"nullable":true},"year":{"type":"integer","minimum":-2147483647,"maximum":2147483647,"nullable":true},"datePrecision":{"type":"string","enum":["YEAR","UNKNOWN"],"nullable":true},"latitude":{"type":"number","minimum":-90,"maximum":90,"nullable":true},"longitude":{"type":"number","minimum":-180,"maximum":180,"nullable":true},"status":{"type":"string","enum":["DRAFT","VERIFIED"]},"verifiedAt":{"type":"string","format":"date-time","nullable":true},"deletedAt":{"type":"string","format":"date-time","nullable":true},"version":{"type":"integer","minimum":1,"maximum":2147483646},"createdAt":{"type":"string","format":"date-time"},"updatedAt":{"type":"string","format":"date-time"},"source":{"$ref":"#/components/schemas/Source"}}}}
+        meta: {"$ref":"#/components/schemas/PageMeta"}

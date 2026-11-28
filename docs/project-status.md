@@ -1,6 +1,34 @@
 # Project requirements audit
 
-Review date: 2026-10-28. Basis: the supplied course specification, `Qaryati  - 2026 Fall.pdf`. Statuses describe demonstrated implementation, not promises. Passing a slice's tests does not mean the complete course project is finished.
+Review date: 2026-11-28. Basis: the supplied course specification, `Qaryati  - 2026 Fall.pdf`. The October entries document the state recorded at each milestone.
+
+## Delivery preparation (2026-11-28)
+
+- Compose builds and starts the NestJS API and PostgreSQL with a gated migration
+  job. Verified fresh migrations, schema compatibility, baseline administrator
+  provisioning, and import of 16 governorates and 360 PCBS rural localities.
+  See [deployment](deployment.md).
+- Public proximity uses stored coordinates and stable great-circle distance.
+  The separate Open-Meteo elevation endpoint has a replaceable adapter and
+  reports its source. A live lookup returned HTTP 200. The provider tests
+  exercise deduplication, cached zero, invalid responses and failure cooldown.
+- Sourced village overviews and name origins use the existing source relation,
+  version checks and audit transaction. Editors can add a cited narrative and
+  normal identity/location edits preserve it. See [villages API](api/villages.md).
+- k6 measured search and authenticated create. Reusing inserted rows in the
+  create transaction improved run-average latency and throughput, while p95
+  varied. See the [measurement report](performance.md).
+- The [OpenAPI contract](api/openapi.yaml) covers the versioned REST operations
+  and can be imported into Apidog. User-facing API guides document domain
+  constraints and examples.
+- PostgreSQL integration passed 304 HTTP checks and the locality-import and
+  concurrency/rollback scenarios. Build, lint and five unit tests passed.
+
+Remaining for submission: team review and PR workflow, confirmation of the
+accepted API documentation tool, factual curation beyond the current PCBS
+snapshot, and alternative-name search. Integration evidence covers villages
+with coordinates; the imported PCBS names-only records still need vetted
+coordinates to use the geographic lookups.
 
 ## This operation: sourced governorate reference data
 
@@ -86,7 +114,7 @@ No frontend code changed in this operation; live API coverage confirms data avai
 | Requirement area | Current status | Remaining work |
 | --- | --- | --- |
 | Village identity, names and administrative affiliation | Governorate/village APIs/UI and 360 source-matched rural localities with durable provenance | Sourceable naming origin, alternative-name search and review of remaining candidates/coverage. |
-| Geography and relationships | Village location/coordinates/elevation/area API and validation implemented | Nearby relations and external location provider. |
+| Geography and relationships | Location, nearby villages, sourced elevation estimates | Curate vetted coordinates and additional geographic relationships. |
 | Population history with year/source/validation | Schema, APIs, review workflow, public-read rules and English village UI | Populate checked real data; larger source reconciliation/coverage. |
 | History, heritage, landmarks | Constrained model/migration, reviewed APIs and English village UI, audit/version/permission tests | Curate checked real content; sourced naming origin/overview and fuller reconciliation. |
 | Agriculture, economy and facilities | Constrained relational collections, reviewed APIs/UI, roles/audit/versioning and tests | Curate source-backed factual content and verify its coverage/currentness. |
@@ -96,11 +124,11 @@ No frontend code changed in this operation; live API coverage confirms data avai
 | Authentication and authorization | Login, short-lived JWT, live-role checks, admin account provisioning | More domain permissions; further security configuration review and documentation. |
 | Auditable changes and transactions | Account/governorate creation, reference import, account recovery, village create/update/remove | Remaining child-domain changes/verification; audit-reading API and append-only privilege enforcement. |
 | ORM plus selected native/raw SQL | Prisma operations, advisory-lock SQL and parameterized village-row lock with concurrency tests/ADR | Mandatory performance measurement and broader data-query optimization evidence. |
-| Docker application + infrastructure startup | PostgreSQL Compose exists | Application container and reproducible combined startup/configuration. |
-| External API integration | Not implemented | Replaceable provider, timeouts/failures, justified retries, limits and useful caching. |
+| Docker application + infrastructure startup | App, gated migrations and PostgreSQL through Compose | Hosted environment configuration if needed. |
+| External API integration | Open-Meteo elevation with replacement boundary, timeout, cache and throttling | Shared quota/cache if deployed with multiple replicas. |
 | Unit/integration testing | Existing password/unit tests and real PostgreSQL auth/governorate/reference-import integration | Domain tests and CI/test-data workflow as implementation grows. |
-| API-Dog or agreed equivalent documentation | Markdown endpoint descriptions | Agreed API documentation with schemas, examples, auth flow and errors. |
-| Mandatory load tests and optimization | Not implemented | k6 read/write scenarios; average/p95/throughput/error rate; measured bottleneck and before/after optimization. |
+| API-Dog or agreed equivalent documentation | Importable OpenAPI definition and Markdown API guides | Confirm documentation workflow with course team. |
+| Mandatory load tests and optimization | k6 read/write measurements and before/after create optimization | Tail-latency investigation under a sustained workload. |
 | Architecture/schema/decisions | ERD/design, architecture diagram and 5 ADRs; project README and API/security docs | Keep diagrams/ADRs current; complete deployment and performance documentation. |
 | Git process | Repository exists; prior work committed | Consistent feature branches, focused commits, PR context and traceable contributions from each member; not inferred from a working local build. |
 | Frontend | Optional English workspace, auth/account/governorate interactions | Connect remaining collections as APIs are completed. UI is outside mandatory backend scope. |
@@ -113,4 +141,4 @@ No frontend code changed in this operation; live API coverage confirms data avai
 4. Update this audit and applicable API/ADR/deployment documentation with actual evidence and remaining gaps.
 5. Report what passed and any blocker plainly; do not mark unimplemented requirements complete.
 
-Next milestone: external provider and nearby relationships, plus checked factual content. The Docker application image, mandatory performance report and process/documentation requirements remain pending.
+Next milestone: team review and curated factual content with vetted coordinates.
