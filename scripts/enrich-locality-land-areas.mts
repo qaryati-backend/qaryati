@@ -5,6 +5,10 @@ const communities = base + 'Communities_06/MapServer/1';
 const boundaries = base + 'CommunitiesLandBoundary_04/MapServer/0';
 const provider = 'GEOMOLG_LAND_AREA';
 const prefix = 'Communities_LandBoundaries.';
+const pcbsCode = (value: unknown) => {
+  const text = typeof value === 'string' ? value.trim() : '';
+  return /^\d{1,6}$/.test(text) ? text.padStart(6, '0') : '';
+};
 const normalize = (s: unknown) =>
   typeof s === 'string'
     ? s
@@ -64,7 +68,7 @@ try {
   ]);
   if (metadata.extent?.spatialReference?.wkid !== 28191)
     throw new Error('Unexpected area coordinate system');
-  const mapByCode = Map.groupBy(mapping, (v) => String(v.Ref_C_PCBS).trim());
+  const mapByCode = Map.groupBy(mapping, (v) => pcbsCode(v.Ref_C_PCBS));
   const byShape = Map.groupBy(shapes, (v) =>
     String(v[prefix + 'Ref_C_MOLG']).trim(),
   );

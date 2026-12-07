@@ -3,8 +3,9 @@
 Verified all 360 active demo villages against public API results. Missing entries are marked unavailable in the catalog.
 
 The ARIJ narrative import recorded a historical overview and naming origin for
-seven villages: Al Badhan, An Nassariya, Al 'Aqrabaniya, Beit Iba, Beit Hasan,
-Odala and Majdal Bani Fadil. The other 353 villages still lack these two fields.
+eleven villages: Al Badhan, An Nassariya, Al 'Aqrabaniya, Beit Iba, Beit Hasan,
+Odala, Majdal Bani Fadil, An Naqura, 'Azmut, Beit Dajan and Jurish. The other
+349 villages still lack these two fields.
 The narrative fields appear in the village detail response separately from the
 reviewed historical events below. The importer preserves existing narratives
 and publishes the source link with each village profile.

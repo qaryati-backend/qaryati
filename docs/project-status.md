@@ -12,8 +12,8 @@ Review date: 2026-12-08. Basis: the supplied course specification, `Qaryati  - 2
   after a real village change on an isolated database.
 - The directory includes 360 villages with coordinates, location descriptions,
   authorities, elevations and reviewed 2017 population records. Of the elevation
-  values, 359 are labeled terrain estimates. Land area is documented for 131
-  villages and sourced narratives and naming origins for seven. The remaining
+  values, 359 are labeled terrain estimates. Land area is documented for 160
+  villages and sourced narratives and naming origins for eleven. The remaining
   factual gaps are marked in the coverage reports.
 - A separate Docker Compose project applied all migrations and seed batches.
   Public endpoints returned 329 landmarks, eight historical events, five heritage

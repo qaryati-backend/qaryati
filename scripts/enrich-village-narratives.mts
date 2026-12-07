@@ -4,6 +4,34 @@ const profiles =
   'https://www.palestineremembered.com/images/V2/Books/Arij/Nablus/';
 const narratives = [
   [
+    '150785',
+    'الناقورة',
+    'al-Naqura/en/al-Naqura-vp-en.pdf',
+    'The village account published by ARIJ describes a move from the ruins south of the present village to the current settlement. It traces family origins to the Arabian Peninsula, including Yemen.',
+    'ARIJ records a village council tradition linking the name An Naqura to Khirbat an Naqula, the ruined site south of the village.',
+  ],
+  [
+    '150910',
+    'عزموط',
+    'Azmut/en/Azmut-vp-en.pdf',
+    'The village council account collected by ARIJ in 2013 puts the establishment of the settlement about six centuries earlier and records family roots in Taif.',
+    'ARIJ cites Ihsan Al Nimer’s interpretation of Azmut as a Canaanite name associated with strength and resolve.',
+  ],
+  [
+    '151000',
+    'بيت دجن',
+    'Bayt-Dajan/en/Bayt-Dajan-vp-en.pdf',
+    'The village council account recorded by ARIJ dates the settlement to the Roman period and traces some residents’ family origins to Da’il in Syria and Beit Hanina.',
+    'ARIJ records an account linking the village name to Dajon, a Canaanite deity, and associates the name with local wheat cultivation.',
+  ],
+  [
+    '151345',
+    'جوريش',
+    'Jurish/en/Jurish-vp-en.pdf',
+    'The village council told ARIJ in 2013 that Jurish had been established more than three centuries earlier. It identified family roots in nearby villages including Beita, Aqraba, Talfit and Jalud.',
+    'ARIJ cites Al-Dabbagh for an explanation connecting Jurish to words for the hand stone of a traditional Palestinian grain mill.',
+  ],
+  [
     '150805',
     'الباذان',
     'al-Badan/en/al-Badan-vp-en.pdf',

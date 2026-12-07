@@ -5,10 +5,11 @@ All 360 active demo villages have a location description. Existing populated fie
 - Initial pass: 359 descriptions and 5 land areas added.
 - GeoMOLG pass: 117 land areas added.
 - Published profile pass: 8 land areas added from ARIJ and the Land Research Center.
-- 229 villages still lack a verified area from the sources matched in these passes.
+- PCBS code normalization pass: 29 further GeoMOLG land boundary areas added.
+- 200 villages still lack a verified area from the sources matched in these passes.
 
 The December 8 API check counted coordinates and location descriptions for all
-360 active villages and land area for 131.
+360 active villages and land area for 160.
 The [local authority import](local-authority-coverage.md) brought authority coverage
 to all 360 villages. The elevation import added 359 terrain estimates from
 [Open-Meteo / Copernicus DEM GLO-90](https://open-meteo.com/en/docs/elevation-api)
@@ -18,32 +19,32 @@ the 90 m terrain model, with provenance in the API and village detail page.
 
 | ID | Arabic | English | Governorate | Updated fields across all passes | Area (km²) | Location description |
 | ---: | --- | --- | --- | --- | ---: | --- |
-| 1 | زبوبا | Zububa | Jenin | Location description | Unavailable | Present |
-| 2 | رمانة | Rummana | Jenin | Location description | Unavailable | Present |
-| 3 | تعنك | Ti'innik | Jenin | Location description | Unavailable | Present |
+| 1 | زبوبا | Zububa | Jenin | Location description and GeoMOLG land area | 2.201 | Present |
+| 2 | رمانة | Rummana | Jenin | Location description and GeoMOLG land area | 9.988 | Present |
+| 3 | تعنك | Ti'innik | Jenin | Location description and GeoMOLG land area | 4.787 | Present |
 | 4 | الطيبة | At Tayba | Jenin | Location description | Unavailable | Present |
-| 5 | عربونة | 'Arabbuna | Jenin | Location description | Unavailable | Present |
-| 6 | الجلمة | Al Jalama | Jenin | Location description | Unavailable | Present |
-| 7 | عانين | 'Anin | Jenin | Location description | Unavailable | Present |
-| 8 | عرانة | 'Arrana | Jenin | Location description | Unavailable | Present |
-| 9 | دير غزالة | Deir Ghazala | Jenin | Location description | Unavailable | Present |
-| 10 | فقوعة | Faqqu'a | Jenin | Location description | Unavailable | Present |
+| 5 | عربونة | 'Arabbuna | Jenin | Location description and GeoMOLG land area | 6.958 | Present |
+| 6 | الجلمة | Al Jalama | Jenin | Location description and GeoMOLG land area | 3.122 | Present |
+| 7 | عانين | 'Anin | Jenin | Location description and GeoMOLG land area | 11.082 | Present |
+| 8 | عرانة | 'Arrana | Jenin | Location description and GeoMOLG land area | 7.574 | Present |
+| 9 | دير غزالة | Deir Ghazala | Jenin | Location description and GeoMOLG land area | 6.588 | Present |
+| 10 | فقوعة | Faqqu'a | Jenin | Location description and GeoMOLG land area | 9.601 | Present |
 | 11 | أم الريحان | Umm ar Rihan | Jenin | Location description | Unavailable | Present |
 | 12 | خربة عبد الله اليونس | Khirbet 'Abdallah al Yunis | Jenin | Location description | Unavailable | Present |
 | 13 | مشروع بيت قاد (الشمالي) | Mashru' Beit Qad )Ash Shamali) | Jenin | Location description | Unavailable | Present |
 | 14 | ظهر المالح | Dhaher al Malih | Jenin | Location description | Unavailable | Present |
 | 15 | برطعة الشرقية | Barta'a ash Sharqiya | Jenin | Location description | Unavailable | Present |
-| 16 | العرقة | Al 'Araqa | Jenin | Location description | Unavailable | Present |
+| 16 | العرقة | Al 'Araqa | Jenin | Location description and GeoMOLG land area | 5.309 | Present |
 | 17 | بيت قاد (الجنوبي) | Beit Qad)Al Janubi) | Jenin | Location description | Unavailable | Present |
 | 18 | طورة الغربية | Tura al Gharbiya | Jenin | Location description | Unavailable | Present |
 | 19 | طورة الشرقية | Tura ash Sharqiya | Jenin | Location description | Unavailable | Present |
-| 20 | الهاشمية | Al Hashimiya | Jenin | Location description | Unavailable | Present |
+| 20 | الهاشمية | Al Hashimiya | Jenin | Location description and GeoMOLG land area | 2.755 | Present |
 | 21 | نزلة الشيخ زيد | Nazlat ash Sheikh Zeid | Jenin | Location description | Unavailable | Present |
 | 22 | الطرم | At Tarem | Jenin | Location description | Unavailable | Present |
-| 23 | جلبون | Jalbun | Jenin | Location description | Unavailable | Present |
+| 23 | جلبون | Jalbun | Jenin | Location description and GeoMOLG land area | 9.855 | Present |
 | 24 | عابا (الغربية) | 'Aba (Al Gharbiya) | Jenin | Location description | Unavailable | Present |
-| 25 | كفر قود | Kafr Qud | Jenin | Location description | Unavailable | Present |
-| 26 | دير ابو ضعيف | Deir Abu Da'if | Jenin | Location description | Unavailable | Present |
+| 25 | كفر قود | Kafr Qud | Jenin | Location description and GeoMOLG land area | 5.424 | Present |
+| 26 | دير ابو ضعيف | Deir Abu Da'if | Jenin | Location description and GeoMOLG land area | 13.012 | Present |
 | 27 | أم دار | Umm Dar | Jenin | Location description | Unavailable | Present |
 | 28 | الخلجان | Al Khuljan | Jenin | Location description | Unavailable | Present |
 | 29 | وادي الضبع (عابا الشرقية) | Wad ad Dabi' ) 'Aba ash rqiya) | Jenin | Location description | Unavailable | Present |
@@ -53,35 +54,35 @@ the 90 m terrain model, with provenance in the API and village detail page.
 | 33 | إمريحة | Imreiha | Jenin | Location description | Unavailable | Present |
 | 34 | أم التوت | Umm at Tut | Jenin | Location description | Unavailable | Present |
 | 35 | الشهداء (مثلث الشهداء) | Ash Shuhada (Mothalth Ash Shuhada) | Jenin | Location description | Unavailable | Present |
-| 36 | جلقموس | Jalqamus | Jenin | Location description | Unavailable | Present |
-| 37 | المغير | Al Mughayyir | Jenin | Location description | Unavailable | Present |
+| 36 | جلقموس | Jalqamus | Jenin | Location description and GeoMOLG land area | 4.433 | Present |
+| 37 | المغير | Al Mughayyir | Jenin | Location description and GeoMOLG land area | 12.567 | Present |
 | 38 | المطلة | Al Mutilla | Jenin | Location description | Unavailable | Present |
 | 39 | بير الباشا | Bir al Basha | Jenin | Location description | Unavailable | Present |
 | 40 | الضمايرة | Ad Damayra | Jenin | Location description | Unavailable | Present |
 | 41 | تلفيت | Telfit | Jenin | Location description | Unavailable | Present |
-| 42 | مركة | Mirka | Jenin | Location description | Unavailable | Present |
+| 42 | مركة | Mirka | Jenin | Location description and GeoMOLG land area | 4.424 | Present |
 | 43 | وادي دعوق | Wadi Du'oq | Jenin | Location description | Unavailable | Present |
 | 44 | فحمة الجديدة | Fahma al Jadida | Jenin | Location description | Unavailable | Present |
-| 45 | رابا | Raba | Jenin | Location description | Unavailable | Present |
+| 45 | رابا | Raba | Jenin | Location description and GeoMOLG land area | 22.21 | Present |
 | 46 | المنصورة | Al Mansura | Jenin | Location description | Unavailable | Present |
-| 47 | مسلية | Misliya | Jenin | Location description | Unavailable | Present |
-| 48 | فحمة | Fahma | Jenin | Location description | Unavailable | Present |
+| 47 | مسلية | Misliya | Jenin | Location description and GeoMOLG land area | 8.692 | Present |
+| 48 | فحمة | Fahma | Jenin | Location description and GeoMOLG land area | 4.858 | Present |
 | 49 | الزاوية | Az Zawiya | Jenin | Location description | Unavailable | Present |
 | 50 | صير | Sir | Jenin | Location description | Unavailable | Present |
-| 51 | عنزة | 'Anza | Jenin | Location description | Unavailable | Present |
-| 52 | صانور | Sanur | Jenin | Location description | Unavailable | Present |
-| 53 | الرامة | Ar Rama | Jenin | Location description | Unavailable | Present |
-| 54 | الجديدة | Al Judeida | Jenin | Location description | Unavailable | Present |
+| 51 | عنزة | 'Anza | Jenin | Location description and GeoMOLG land area | 4.711 | Present |
+| 52 | صانور | Sanur | Jenin | Location description and GeoMOLG land area | 9.394 | Present |
+| 53 | الرامة | Ar Rama | Jenin | Location description and GeoMOLG land area | 4.874 | Present |
+| 54 | الجديدة | Al Judeida | Jenin | Location description and GeoMOLG land area | 6.532 | Present |
 | 55 | العصاعصة | Al 'Asa'asa | Jenin | Location description | Unavailable | Present |
-| 56 | العطارة | Al 'Attara | Jenin | Location description | Unavailable | Present |
-| 57 | سيريس | Siris | Jenin | Location description | Unavailable | Present |
-| 58 | الفندقومية | Al Fandaqumiya | Jenin | Location description | Unavailable | Present |
-| 59 | بردلة | Bardala | Tubas & Northern Valleys | Location description | Unavailable | Present |
+| 56 | العطارة | Al 'Attara | Jenin | Location description and GeoMOLG land area | 4.062 | Present |
+| 57 | سيريس | Siris | Jenin | Location description and GeoMOLG land area | 12.341 | Present |
+| 58 | الفندقومية | Al Fandaqumiya | Jenin | Location description and GeoMOLG land area | 4.076 | Present |
+| 59 | بردلة | Bardala | Tubas & Northern Valleys | Location description and GeoMOLG land area | 32.79 | Present |
 | 60 | عين البيضا | 'Ein el Beida | Tubas & Northern Valleys | Location description | Unavailable | Present |
 | 61 | كردلة | Kardala | Tubas & Northern Valleys | Location description | Unavailable | Present |
 | 62 | إبزيق | Ibziq | Tubas & Northern Valleys | Location description | Unavailable | Present |
 | 63 | سلحب | Salhab | Tubas & Northern Valleys | Location description | Unavailable | Present |
-| 64 | تياسير | Tayasir | Tubas & Northern Valleys | Location description | Unavailable | Present |
+| 64 | تياسير | Tayasir | Tubas & Northern Valleys | Location description and GeoMOLG land area | 25.017 | Present |
 | 65 | الفارسية | Al Farisiya | Tubas & Northern Valleys | Location description | Unavailable | Present |
 | 66 | العقبة | Al 'Aqaba | Tubas & Northern Valleys | Location description | Unavailable | Present |
 | 67 | المالح | Al Malih | Tubas & Northern Valleys | Location description | Unavailable | Present |
