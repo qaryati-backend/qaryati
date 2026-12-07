@@ -201,8 +201,20 @@ export class VillagesService {
       records = records.where({ governorateId: query.governorateId });
     if (query.q) {
       const pattern = `%${query.q.replace(/[\\%_]/g, '\\$&')}%`;
+      const matches = await client.orm.public.VillageName.where((alias) =>
+        alias.name.ilike(pattern),
+      )
+        .select('villageId')
+        .all();
+      const villageIds = [...new Set(matches.map((alias) => alias.villageId))];
       records = records.where((row) =>
-        or(row.nameAr.ilike(pattern), row.nameEn.ilike(pattern)),
+        villageIds.length
+          ? or(
+              row.nameAr.ilike(pattern),
+              row.nameEn.ilike(pattern),
+              row.id.in(villageIds),
+            )
+          : or(row.nameAr.ilike(pattern), row.nameEn.ilike(pattern)),
       );
     }
     const totals = await records.aggregate((aggregate) => ({
@@ -220,7 +232,6 @@ export class VillagesService {
       .offset((query.page - 1) * query.limit)
       .all();
     const ids = rows.map((row) => row.id);
-    // Fetch related data in batches, not one query for each village.
     const governorates = ids.length
       ? await client.orm.public.Governorate.where((row) =>
           row.id.in([...new Set(rows.map((village) => village.governorateId))]),
@@ -287,7 +298,6 @@ export class VillagesService {
     this.validate(dto);
     const client = this.prisma.client;
     return client.transaction(async (tx) => {
-      // Parameterized native SQL locks exactly this row until the transaction commits.
       await tx.execute(
         client.raw
           .sql`SELECT "id" FROM "public"."Village" WHERE "id" = ${id} FOR UPDATE`

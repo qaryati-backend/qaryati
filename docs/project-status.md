@@ -49,6 +49,9 @@ The coverage reports record the current gaps by village: [geography](database/vi
 [landmarks](database/landmark-coverage.md), [heritage, economy and schools](database/knowledge-collection-coverage.md),
 and [names and historical events](database/name-history-coverage.md).
 
+Village search now matches documented spelling variants and historical names.
+The original k6 search results describe the earlier current-name-only query.
+
 The dependency lock now resolves `cross-spawn` to 7.1.2, `body-parser` to
 2.4.0 and `qs` to 6.17.1. The post-update `npm audit --omit=dev` reports
 zero critical findings, 17 high and five moderate. Remaining findings

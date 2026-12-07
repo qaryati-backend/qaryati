@@ -120,6 +120,21 @@ export async function testVillages(context: {
     assert.equal(savedA.version, 1);
     assert.equal(savedA.governorate.id, governorates[0]);
     assert.equal(savedA.aliases[0].name, villageA.aliases[0].name);
+    const aliasSearch = await call(
+      `?q=${encodeURIComponent(villageA.aliases[0].name.toUpperCase())}&limit=1`,
+      200,
+    );
+    assert.equal(aliasSearch.meta.total, 1);
+    assert.equal(aliasSearch.data[0].id, savedA.id);
+    assert.equal(
+      (
+        await call(
+          `?q=${encodeURIComponent(villageA.aliases[0].name)}&governorateId=${governorates[1]}`,
+          200,
+        )
+      ).meta.total,
+      0,
+    );
     const detail = await call(`/${savedA.id}`, 200);
     assert.equal(detail.longitude, villageA.longitude);
     assert.deepEqual(

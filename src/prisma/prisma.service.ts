@@ -10,7 +10,6 @@ export class PrismaService implements OnModuleInit, OnApplicationShutdown {
   readonly client = db;
 
   async onModuleInit() {
-    // Fail startup if the database cannot be queried.
     await this.client.orm.public.User.limit(1).all();
   }
 

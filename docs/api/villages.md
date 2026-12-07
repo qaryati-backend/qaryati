@@ -51,7 +51,7 @@ The example is a schema illustration, not sourced village data. Replace governor
 | aliases[].language | Optional/null string, 1-35 characters. |
 | version | Required on PUT/DELETE; positive integer up to 2147483646. Not accepted on POST. |
 
-Unknown fields, malformed nested aliases, invalid governorates or incomplete coordinate pairs return 400. Client-supplied timestamps, deletedAt, audit actors, namingOrigin, historicalOverview and source IDs are not accepted by this milestone. Sourced narratives/naming origins will have a separate, explicit workflow rather than being accepted without references.
+Unknown fields, malformed nested aliases, invalid governorates and incomplete coordinate pairs return 400. The server assigns timestamps, deletion state and audit actors. The sourced narrative fields follow the rules below.
 
 PUT replaces this milestone's editable fields: omitted nullable fields become null and omitted aliases become []. It preserves unrelated domain fields and existing children outside aliases. Existing alias rows are replaced in the same transaction and captured in before/after audit snapshots. IDs must not be treated as durable identifiers for individual alias rows through replacement.
 
@@ -61,7 +61,7 @@ Village names are not globally unique, including within a governorate. A name al
 
 `GET /api/v1/villages?q=example&governorateId=1&page=1&limit=20&sort=nameEn&order=asc`
 
-- q: optional literal, case-insensitive substring search on the current Arabic/English names, max 100 characters. `%`, `_` and backslash are escaped. Alternative names are stored/displayed but are not part of this search yet.
+- q: optional literal, case-insensitive substring search on the current Arabic and English names and recorded alternative names, max 100 characters. `%`, `_` and backslash are escaped. Each village appears at most once.
 - governorateId: optional positive int32, filters villages by their governorate.
 - page: 1-10000, default 1; limit: 1-100, default 20.
 - sort: nameAr, nameEn (default), or updatedAt; order: asc (default) or desc. Null names last; ID is the stable tie-breaker.

@@ -1,6 +1,5 @@
 'use strict';
 
-// The shared UI helpers and authenticated session are defined in app.js.
 const villageStore = {
   data: [],
   meta: { total: 0, totalPages: 0 },

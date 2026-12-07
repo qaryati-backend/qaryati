@@ -59,6 +59,7 @@ paths:
     get:
       tags: ["Villages"]
       summary: "List active villages"
+      description: "Search current Arabic and English names and recorded alternative names using a literal case-insensitive substring."
       security: []
       parameters: [{"name":"page","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":10000,"default":1}},{"name":"limit","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":100,"default":20}},{"name":"q","in":"query","required":false,"schema":{"type":"string","minLength":0,"maxLength":100}},{"name":"sort","in":"query","required":false,"schema":{"type":"string","enum":["nameAr","nameEn","updatedAt"],"default":"nameEn"}},{"name":"order","in":"query","required":false,"schema":{"type":"string","enum":["asc","desc"],"default":"asc"}},{"name":"governorateId","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":2147483647}}]
       responses: {"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/VillagePage"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}

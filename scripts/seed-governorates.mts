@@ -1,4 +1,3 @@
-// ESM entry point for an operator-controlled reference-data import.
 import 'dotenv/config';
 import { db } from '../src/prisma/db.ts';
 import { seedGovernorates } from '../src/governorates/seed-governorates.ts';

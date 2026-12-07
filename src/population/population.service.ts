@@ -194,7 +194,6 @@ export class PopulationService {
         ...(before ? { before } : {}),
         after,
       });
-      // Explicitly omit reviewer identity from the HTTP result.
       const { verifiedById: _actor, ...result } = after;
       return result;
     });

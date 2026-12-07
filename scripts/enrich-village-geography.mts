@@ -1,6 +1,5 @@
 import { db } from '../src/prisma/db.ts';
 
-// Published total locality land, keyed to reviewed PCBS identities.
 const publisher = 'Applied Research Institute – Jerusalem (ARIJ)';
 const conservation = {
   url: 'https://www.palestinenature.org/conservation/Final-Biodiversity-Conservation-Plan-for-WHP-23-December-2019--by-Roubina-Ghattas.pdf',
