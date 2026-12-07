@@ -2,13 +2,13 @@
 
 Catalog coverage verified from the public API for every active demo village. The report describes published records in Qaryati.
 
-- 329 published landmarks across 97 villages.
-- 323 landmarks added by the GeoMOLG pass.
-- 263 villages have no documented landmark published in this catalog.
+- 336 published landmarks across 103 villages.
+- 325 landmarks sourced from GeoMOLG.
+- 257 villages have no documented landmark published in this catalog.
 
 | Village ID | Arabic | English | Added in GeoMOLG pass | Total published |
 | ---: | --- | --- | ---: | ---: |
-| 1 | زبوبا | Zububa | 0 | 0 |
+| 1 | زبوبا | Zububa | 0 | 1 |
 | 2 | رمانة | Rummana | 1 | 1 |
 | 3 | تعنك | Ti'innik | 1 | 1 |
 | 4 | الطيبة | At Tayba | 0 | 0 |
@@ -61,7 +61,7 @@ Catalog coverage verified from the public API for every active demo village. The
 | 51 | عنزة | 'Anza | 3 | 3 |
 | 52 | صانور | Sanur | 5 | 5 |
 | 53 | الرامة | Ar Rama | 0 | 0 |
-| 54 | الجديدة | Al Judeida | 0 | 0 |
+| 54 | الجديدة | Al Judeida | 2 | 2 |
 | 55 | العصاعصة | Al 'Asa'asa | 0 | 0 |
 | 56 | العطارة | Al 'Attara | 0 | 0 |
 | 57 | سيريس | Siris | 2 | 2 |
@@ -110,14 +110,14 @@ Catalog coverage verified from the public API for every active demo village. The
 | 100 | إجنسنيا | Ijnisinya | 8 | 8 |
 | 101 | طلوزة | Talluza | 26 | 26 |
 | 102 | الناقورة | An Naqura | 0 | 0 |
-| 103 | الباذان | Al Badhan | 0 | 0 |
+| 103 | الباذان | Al Badhan | 0 | 1 |
 | 104 | دير شرف | Deir Sharaf | 6 | 6 |
 | 105 | النصارية | An Nassariya | 0 | 0 |
 | 106 | زواتا | Zawata | 7 | 7 |
-| 107 | العقربانية | Al 'Aqrabaniya | 0 | 0 |
+| 107 | العقربانية | Al 'Aqrabaniya | 0 | 1 |
 | 108 | قوصين | Qusin | 1 | 1 |
 | 109 | بيت إيبا | Beit Iba | 1 | 1 |
-| 110 | بيت حسن | Beit Hasan | 0 | 0 |
+| 110 | بيت حسن | Beit Hasan | 0 | 1 |
 | 111 | بيت وزن | Beit Wazan | 0 | 0 |
 | 112 | عين شبلي | 'Ein Shibli | 0 | 0 |
 | 113 | عزموط | 'Azmut | 1 | 1 |
@@ -135,7 +135,7 @@ Catalog coverage verified from the public API for every active demo village. The
 | 125 | عصيرة القبلية | 'Asira al Qibliya | 2 | 2 |
 | 126 | عورتا | 'Awarta | 7 | 7 |
 | 127 | عوريف | 'Urif | 0 | 0 |
-| 128 | أودلا | Odala | 0 | 0 |
+| 128 | أودلا | Odala | 0 | 1 |
 | 129 | عينبوس | 'Einabus | 0 | 0 |
 | 130 | زيتا جماعين | Zeita Jamma'in | 0 | 0 |
 | 131 | أوصرين | Osarin | 0 | 0 |

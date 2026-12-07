@@ -310,6 +310,7 @@ function villageReferencePanel(references) {
           (url.hostname === 'www.elections.ps' && url.pathname === '/Portals/0/dalel2025ex.xlsx') ||
           (url.hostname === 'open-meteo.com' && url.pathname === '/en/docs/elevation-api') ||
           (url.hostname === 'www.lrcj.org' && url.pathname === '/en/article/1263/index.html') ||
+          (url.hostname === 'www.ochaopt.org' && url.pathname === '/sites/default/files/WestBank_Barrier_gates_Feb05.pdf') ||
           (url.hostname === 'services8.arcgis.com' &&
             url.pathname === '/x3OYmfTujNHGdoex/ArcGIS/rest/services/Localities_Point_Pop2017/FeatureServer/0') ||
           (url.hostname === 'www.palestineremembered.com' && url.pathname.startsWith('/images/V2/Books/Arij/') && url.pathname.endsWith('.pdf')) ||
@@ -337,6 +338,8 @@ function villageReferencePanel(references) {
     CEC_LOCAL_AUTHORITY: 'CEC local authority (2025)',
     COPERNICUS_DEM_ELEVATION: 'Open-Meteo / Copernicus elevation',
     GEOMOLG_NAME: 'GeoMOLG name spelling',
+    OCHA_MAP_NAME: 'OCHA map spelling',
+    ARIJ_HISTORICAL_NAME: 'ARIJ historical name',
     MOTA_HISTORICAL_NAME: 'Historical name source',
   };
   const links = references.map((ref) => [

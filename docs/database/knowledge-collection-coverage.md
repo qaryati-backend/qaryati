@@ -4,13 +4,13 @@ All 360 active demo villages were checked against the public API. Counts reflect
 
 | Collection | Public records | Villages with records | Villages without published records |
 | --- | ---: | ---: | ---: |
-| heritage | 5 | 5 | 355 |
+| heritage | 7 | 7 | 353 |
 | economy | 334 | 332 | 28 |
 | facilities | 482 | 179 | 181 |
 
 | Village ID | Arabic | English | Heritage | Agriculture and economy | Facilities |
 | ---: | --- | --- | ---: | ---: | ---: |
-| 1 | زبوبا | Zububa | Unavailable | 1 | Unavailable |
+| 1 | زبوبا | Zububa | 1 | 1 | Unavailable |
 | 2 | رمانة | Rummana | Unavailable | 1 | Unavailable |
 | 3 | تعنك | Ti'innik | Unavailable | 1 | Unavailable |
 | 4 | الطيبة | At Tayba | Unavailable | 1 | Unavailable |
@@ -112,7 +112,7 @@ All 360 active demo villages were checked against the public API. Counts reflect
 | 100 | إجنسنيا | Ijnisinya | Unavailable | 1 | 1 |
 | 101 | طلوزة | Talluza | Unavailable | 1 | 3 |
 | 102 | الناقورة | An Naqura | Unavailable | 1 | 2 |
-| 103 | الباذان | Al Badhan | Unavailable | 1 | 2 |
+| 103 | الباذان | Al Badhan | 1 | 1 | 2 |
 | 104 | دير شرف | Deir Sharaf | Unavailable | 1 | 3 |
 | 105 | النصارية | An Nassariya | Unavailable | 1 | 3 |
 | 106 | زواتا | Zawata | Unavailable | 1 | 2 |

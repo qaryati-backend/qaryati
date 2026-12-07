@@ -49,8 +49,8 @@ $batches = @(
   'import-village-aliases.mts',
   'import-population-2017.mts',
   'import-landmarks.mts',
-  'import-geomolg-landmarks.mts',
-  'import-village-knowledge.mts'
+  'import-village-knowledge.mts',
+  'import-geomolg-landmarks.mts'
 )
 foreach ($batch in $batches) {
   $entry = "scripts/$batch"

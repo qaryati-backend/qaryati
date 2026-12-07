@@ -7,12 +7,14 @@ const files = [
   'village-crops.pcbs-2021.json',
   'village-heritage.curated.json',
   'village-history.curated.json',
+  'village-landmarks-heritage.curated.json',
 ];
 const categories = {
   history: [],
   facilities: ['SCHOOL'],
   economy: ['CROP'],
   heritage: ['AGRICULTURAL_PRACTICE', 'TRADITION', 'CRAFT'],
+  landmarks: ['ARCHAEOLOGICAL', 'NATURAL', 'RELIGIOUS', 'OTHER'],
 };
 type Kind = keyof typeof categories;
 type Entry = {
@@ -142,7 +144,13 @@ try {
           key({ kind: row.kind as Kind, title: row.title }),
         ),
       );
-      const totals = { history: 0, heritage: 0, economy: 0, facilities: 0 };
+      const totals = {
+        history: 0,
+        heritage: 0,
+        economy: 0,
+        facilities: 0,
+        landmarks: 0,
+      };
       const added = { ...totals };
       for (const row of existing) {
         if (

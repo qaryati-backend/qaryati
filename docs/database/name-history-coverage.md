@@ -12,7 +12,7 @@ and publishes the source link with each village profile.
 
 | Village ID | Arabic | English | Documented name variants | Published historical events |
 | ---: | --- | --- | ---: | ---: |
-| 1 | زبوبا | Zububa | Unavailable | Unavailable |
+| 1 | زبوبا | Zububa | 1 | Unavailable |
 | 2 | رمانة | Rummana | Unavailable | Unavailable |
 | 3 | تعنك | Ti'innik | Unavailable | Unavailable |
 | 4 | الطيبة | At Tayba | Unavailable | Unavailable |
@@ -65,7 +65,7 @@ and publishes the source link with each village profile.
 | 51 | عنزة | 'Anza | Unavailable | Unavailable |
 | 52 | صانور | Sanur | Unavailable | 1 |
 | 53 | الرامة | Ar Rama | Unavailable | Unavailable |
-| 54 | الجديدة | Al Judeida | Unavailable | Unavailable |
+| 54 | الجديدة | Al Judeida | 1 | Unavailable |
 | 55 | العصاعصة | Al 'Asa'asa | Unavailable | Unavailable |
 | 56 | العطارة | Al 'Attara | Unavailable | Unavailable |
 | 57 | سيريس | Siris | Unavailable | Unavailable |
@@ -139,7 +139,7 @@ and publishes the source link with each village profile.
 | 125 | عصيرة القبلية | 'Asira al Qibliya | Unavailable | Unavailable |
 | 126 | عورتا | 'Awarta | Unavailable | Unavailable |
 | 127 | عوريف | 'Urif | Unavailable | Unavailable |
-| 128 | أودلا | Odala | Unavailable | Unavailable |
+| 128 | أودلا | Odala | 1 | Unavailable |
 | 129 | عينبوس | 'Einabus | Unavailable | Unavailable |
 | 130 | زيتا جماعين | Zeita Jamma'in | Unavailable | Unavailable |
 | 131 | أوصرين | Osarin | Unavailable | Unavailable |

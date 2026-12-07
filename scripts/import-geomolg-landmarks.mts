@@ -110,6 +110,19 @@ try {
     entries,
     (v) => `${v.governorateCode}:${normalize(v.nameEn)}`,
   );
+  const byCode = new Map(entries.map((entry) => [entry.externalCode, entry]));
+  const spellings = await db.orm.public.VillageReference.where({
+    provider: 'GEOMOLG_NAME',
+  }).all();
+  for (const spelling of spellings) {
+    const entry = byCode.get(spelling.externalCode);
+    const evidence = spelling.evidence as { alias?: unknown } | null;
+    if (!entry || typeof evidence?.alias !== 'string') continue;
+    const key = `${entry.governorateCode}:${normalize(evidence.alias)}`;
+    const candidates = byLocality.get(key) ?? [];
+    if (!candidates.includes(entry))
+      byLocality.set(key, [...candidates, entry]);
+  }
   const matched = new Map<string, Site[]>();
   for (const site of sites) {
     if (

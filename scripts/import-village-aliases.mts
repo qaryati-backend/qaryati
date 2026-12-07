@@ -6,6 +6,10 @@ const geomolg =
   'https://orthophotos.geomolg.ps/adaptor/rest/services/Communities_06/MapServer/1';
 const abud =
   'https://www.travelpalestine.ps/en/Site/29/Dormition-of-the-Theotokos-Church---Al-Aboudieh';
+const ocha =
+  'https://www.ochaopt.org/sites/default/files/WestBank_Barrier_gates_Feb05.pdf';
+const odala =
+  'https://www.palestineremembered.com/images/V2/Books/Arij/Nablus/Udala/en/Udala-vp-en.pdf#page=6';
 const norm = (s: string) =>
   s
     .normalize('NFKD')
@@ -18,6 +22,12 @@ type Alias = {
   kind: 'TRANSLITERATION' | 'HISTORICAL';
   url: string;
   provider: string;
+  citation?: {
+    title: string;
+    publisher: string;
+    section: string;
+    year: number;
+  };
 };
 type Community = {
   Ref_C_PCBS: string;
@@ -71,9 +81,10 @@ try {
   ) as {
     entries: { externalCode: string; nameAr: string; nameEn: string }[];
   };
-  const byCode = Map.groupBy(result.features, (row) =>
-    String(row.attributes.Ref_C_PCBS ?? '').trim(),
-  );
+  const byCode = Map.groupBy(result.features, (row) => {
+    const code = String(row.attributes.Ref_C_PCBS ?? '').trim();
+    return /^\d{1,6}$/.test(code) ? code.padStart(6, '0') : '';
+  });
   const candidates: Alias[] = [];
   for (const entry of entries) {
     const matches = byCode
@@ -114,6 +125,34 @@ try {
     url: abud,
     provider: 'MOTA_HISTORICAL_NAME',
   });
+  candidates.push(
+    {
+      code: '010005',
+      name: 'Zabuba',
+      kind: 'TRANSLITERATION',
+      url: ocha,
+      provider: 'OCHA_MAP_NAME',
+      citation: {
+        title: 'Barrier Gates: Northern West Bank',
+        publisher: 'UN OCHA',
+        section: 'Jenin area map label',
+        year: 2005,
+      },
+    },
+    {
+      code: '151180',
+      name: 'Khirbet Mattar',
+      kind: 'HISTORICAL',
+      url: odala,
+      provider: 'ARIJ_HISTORICAL_NAME',
+      citation: {
+        title: 'Odala Village Profile',
+        publisher: 'Applied Research Institute – Jerusalem (ARIJ)',
+        section: 'History',
+        year: 2014,
+      },
+    },
+  );
   const aliases = Map.groupBy(candidates, (row) => row.code);
 
   const villages = await db.transaction(async (tx) => {
@@ -187,13 +226,15 @@ try {
             (await tx.orm.public.Source.create({
               url: row.url,
               title:
-                row.url === geomolg
+                row.citation?.title ??
+                (row.url === geomolg
                   ? 'GeoMOLG Palestinian Communities'
-                  : 'Dormition of the Theotokos Church – Al-Aboudieh',
+                  : 'Dormition of the Theotokos Church – Al-Aboudieh'),
               publisher:
-                row.url === geomolg
+                row.citation?.publisher ??
+                (row.url === geomolg
                   ? 'Palestinian Ministry of Local Government'
-                  : 'Palestinian Ministry of Tourism and Antiquities',
+                  : 'Palestinian Ministry of Tourism and Antiquities'),
             }));
           sourceId = source.id;
           sourceIds.set(row.url, sourceId);
@@ -216,9 +257,11 @@ try {
           alias: row.name,
           aliasKind: row.kind,
           checkedAt,
-          ...(row.url === geomolg
-            ? { sha256: digest }
-            : { historicalPeriod: '12th century, according to the source' }),
+          ...(row.citation
+            ? { section: row.citation.section }
+            : row.url === geomolg
+              ? { sha256: digest }
+              : { historicalPeriod: '12th century, according to the source' }),
         };
         await tx.orm.public.VillageReference.create({
           provider: row.provider,
@@ -226,7 +269,7 @@ try {
           villageId: village.id,
           sourceId,
           sourceType: 'RURAL',
-          referenceYear: Number(checkedAt.slice(0, 4)),
+          referenceYear: row.citation?.year ?? Number(checkedAt.slice(0, 4)),
           importedById: actor.id,
           evidence,
         });
