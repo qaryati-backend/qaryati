@@ -4,9 +4,19 @@ All 360 active demo villages have a location description. Existing populated fie
 
 - Initial pass: 359 descriptions and 5 land areas added.
 - GeoMOLG pass: 117 land areas added.
-- 237 villages still lack a verified area from the sources matched in these passes.
+- Published profile pass: 8 land areas added from ARIJ and the Land Research Center.
+- 229 villages still lack a verified area from the sources matched in these passes.
 
-| ID | Arabic | English | Governorate | Updated fields across both passes | Area (km²) | Location description |
+The December 8 API check counted coordinates and location descriptions for all
+360 active villages and land area for 131.
+The [local authority import](local-authority-coverage.md) brought authority coverage
+to all 360 villages. The elevation import added 359 terrain estimates from
+[Open-Meteo / Copernicus DEM GLO-90](https://open-meteo.com/en/docs/elevation-api)
+and preserved the existing elevation for Asira al Qibliya. All 360 villages
+now have elevation values. The estimates use the recorded village point and
+the 90 m terrain model, with provenance in the API and village detail page.
+
+| ID | Arabic | English | Governorate | Updated fields across all passes | Area (km²) | Location description |
 | ---: | --- | --- | --- | --- | ---: | --- |
 | 1 | زبوبا | Zububa | Jenin | Location description | Unavailable | Present |
 | 2 | رمانة | Rummana | Jenin | Location description | Unavailable | Present |
@@ -110,14 +120,14 @@ All 360 active demo villages have a location description. Existing populated fie
 | 100 | إجنسنيا | Ijnisinya | Nablus | Location description | Unavailable | Present |
 | 101 | طلوزة | Talluza | Nablus | Location description, Area (GeoMOLG) | 58.109 | Present |
 | 102 | الناقورة | An Naqura | Nablus | Location description, Area (GeoMOLG) | 5.496 | Present |
-| 103 | الباذان | Al Badhan | Nablus | Location description | Unavailable | Present |
+| 103 | الباذان | Al Badhan | Nablus | Location description and published land area | 13.281 | Present |
 | 104 | دير شرف | Deir Sharaf | Nablus | Location description, Area (GeoMOLG) | 7.265 | Present |
-| 105 | النصارية | An Nassariya | Nablus | Location description | Unavailable | Present |
+| 105 | النصارية | An Nassariya | Nablus | Location description and published land area | 8.203 | Present |
 | 106 | زواتا | Zawata | Nablus | Location description, Area (GeoMOLG) | 3.607 | Present |
-| 107 | العقربانية | Al 'Aqrabaniya | Nablus | Location description | Unavailable | Present |
+| 107 | العقربانية | Al 'Aqrabaniya | Nablus | Location description and published land area | 13.574 | Present |
 | 108 | قوصين | Qusin | Nablus | Location description, Area (GeoMOLG) | 4.559 | Present |
-| 109 | بيت إيبا | Beit Iba | Nablus | Location description | Unavailable | Present |
-| 110 | بيت حسن | Beit Hasan | Nablus | Location description | Unavailable | Present |
+| 109 | بيت إيبا | Beit Iba | Nablus | Location description and published land area | 4.565 | Present |
+| 110 | بيت حسن | Beit Hasan | Nablus | Location description and published land area | 4.281 | Present |
 | 111 | بيت وزن | Beit Wazan | Nablus | Location description, Area (GeoMOLG) | 3.715 | Present |
 | 112 | عين شبلي | 'Ein Shibli | Nablus | Location description | Unavailable | Present |
 | 113 | عزموط | 'Azmut | Nablus | Location description, Area (GeoMOLG) | 9.882 | Present |
@@ -129,13 +139,13 @@ All 360 active demo villages have a location description. Existing populated fie
 | 119 | بيت دجن | Beit Dajan | Nablus | Location description, Area (GeoMOLG) | 44.102 | Present |
 | 120 | روجيب | Rujeib | Nablus | Location description, Area (GeoMOLG) | 6.998 | Present |
 | 121 | كفر قليل | Kafr Qallil | Nablus | Location description, Area (GeoMOLG) | 4.987 | Present |
-| 122 | فروش بيت دجن | Furush Beit Dajan | Nablus | Location description | Unavailable | Present |
+| 122 | فروش بيت دجن | Furush Beit Dajan | Nablus | Location description and published land area | 20.082 | Present |
 | 123 | مادما | Madama | Nablus | Location description, Area (GeoMOLG) | 3.392 | Present |
 | 124 | بورين | Burin | Nablus | Location description, Area (GeoMOLG) | 18.366 | Present |
 | 125 | عصيرة القبلية | 'Asira al Qibliya | Nablus | Preserved | 6.44 | Present |
 | 126 | عورتا | 'Awarta | Nablus | Location description, Area (GeoMOLG) | 16.088 | Present |
 | 127 | عوريف | 'Urif | Nablus | Location description, Area (GeoMOLG) | 3.981 | Present |
-| 128 | أودلا | Odala | Nablus | Location description | Unavailable | Present |
+| 128 | أودلا | Odala | Nablus | Location description and published land area | 1.466 | Present |
 | 129 | عينبوس | 'Einabus | Nablus | Location description, Area (GeoMOLG) | 4.06 | Present |
 | 130 | زيتا جماعين | Zeita Jamma'in | Nablus | Location description, Area (GeoMOLG) | 12.868 | Present |
 | 131 | أوصرين | Osarin | Nablus | Location description | Unavailable | Present |
@@ -144,7 +154,7 @@ All 360 active demo villages have a location description. Existing populated fie
 | 134 | جوريش | Jurish | Nablus | Location description, Area (GeoMOLG) | 8.176 | Present |
 | 135 | تلفيت | Talfit | Nablus | Location description, Area (GeoMOLG) | 6.296 | Present |
 | 136 | الساوية | As Sawiya | Nablus | Location description, Area (GeoMOLG) | 10.807 | Present |
-| 137 | مجدل بني فاضل | Majdal Bani Fadil | Nablus | Location description | Unavailable | Present |
+| 137 | مجدل بني فاضل | Majdal Bani Fadil | Nablus | Location description and published land area | 6.651 | Present |
 | 138 | أللبن الشرقية | Al Lubban ash Sharqiya | Nablus | Location description | Unavailable | Present |
 | 139 | قريوت | Qaryut | Nablus | Location description, Area (GeoMOLG) | 7.501 | Present |
 | 140 | جالود | Jalud | Nablus | Location description, Area (GeoMOLG) | 15.815 | Present |

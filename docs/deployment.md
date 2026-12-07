@@ -25,8 +25,8 @@ reference data. Set the two bootstrap variables in the current shell first.
 ```powershell
 docker compose exec -e BOOTSTRAP_ADMIN_EMAIL -e BOOTSTRAP_ADMIN_PASSWORD app node --experimental-strip-types scripts/bootstrap-admin.ts
 Remove-Item Env:BOOTSTRAP_ADMIN_PASSWORD
-docker compose exec app npm run db:seed:governorates -- --apply
-docker compose exec app npm run db:import:localities -- --apply
+docker compose exec -T app node_modules/.bin/tsx scripts/seed-governorates.mts --apply
+docker compose exec -T app node_modules/.bin/tsx scripts/import-localities.mts --apply
 ```
 
 ## Load the demo collections
@@ -41,8 +41,11 @@ $env:SEED_ADMIN_EMAIL = '<administrator email>'
 $batches = @(
   'enrich-asira-al-qibliya.mts',
   'enrich-locality-coordinates.mts',
+  'enrich-village-elevations.mts',
   'enrich-village-geography.mts',
+  'enrich-village-narratives.mts',
   'enrich-locality-land-areas.mts',
+  'enrich-local-authorities.mts',
   'import-village-aliases.mts',
   'import-population-2017.mts',
   'import-landmarks.mts',
@@ -61,10 +64,13 @@ foreach ($batch in $batches) {
 }
 ```
 
-Review the population import output and its PCBS source before publishing the
-drafts. Then verify the sample village and collection endpoints:
+Apply the CEC directory to fill any remaining authority values. Review the
+population import output and its PCBS source before publishing the drafts,
+then verify the village and collection endpoints:
 
 ```powershell
+docker compose exec -T -e SEED_ADMIN_EMAIL app node_modules/.bin/tsx scripts/enrich-local-authorities.mts --cec --apply
+if ($LASTEXITCODE -ne 0) { throw 'CEC local authority import failed' }
 docker compose exec -T -e SEED_ADMIN_EMAIL app node_modules/.bin/tsx scripts/verify-population-2017.mts
 if ($LASTEXITCODE -ne 0) { throw 'Population approval failed' }
 $port = if ($env:QARYATI_HTTP_PORT) { $env:QARYATI_HTTP_PORT } else { '3000' }

@@ -21,7 +21,10 @@ const villageStore = {
   detailLoading: false,
   detailError: '',
   detailRequest: 0,
+  nearby: null,
+  elevation: null,
   editing: null,
+  formRequest: 0,
   removing: null,
   saving: false,
   summary: null,
@@ -205,13 +208,93 @@ function villageDetail() {
       `Record #${record.id} · Version ${record.version} · Updated ${villageDate(record.updatedAt)}`,
       `<div class="village-actions"><a class="button button-outline" href="#villages">Back to directory</a>${canEditVillage() ? `<button class="button" id="edit-village-button">Edit village</button>` : ''}${state.user?.role === 'ADMIN' ? '<button class="button button-outline" id="remove-village-button">Remove</button>' : ''}</div>`,
     ) +
-    `<section class="panel"><div class="panel-head"><h2 class="panel-title">Identity & location</h2>${pill('Saved record', true)}</div><dl class="detail-fields">${field('ARABIC NAME', record.nameAr)}${field('ENGLISH NAME', record.nameEn)}${field('GOVERNORATE', record.governorate ? villageLabel(record.governorate) : null)}${field('LOCAL AUTHORITY', record.localAuthority)}${field('LATITUDE', record.latitude)}${field('LONGITUDE', record.longitude)}${field('ELEVATION (METERS)', record.elevationMeters)}${field('LAND AREA (KM²)', record.landAreaKm2)}<div class="detail-field full-width"><dt>LOCATION DESCRIPTION</dt><dd class="preserve-lines">${escapeHtml(record.locationDescription || 'Not recorded')}</dd></div></dl></section>` +
+    `<section class="panel"><div class="panel-head"><h2 class="panel-title">Identity & location</h2>${pill('Saved record', true)}</div><dl class="detail-fields">${field('ARABIC NAME', record.nameAr)}${field('ENGLISH NAME', record.nameEn)}${field('GOVERNORATE', record.governorate ? villageLabel(record.governorate) : null)}${field('LOCAL AUTHORITY', record.localAuthority)}${field('LATITUDE', record.latitude)}${field('LONGITUDE', record.longitude)}${elevationField(record)}${field('LAND AREA (KM²)', record.landAreaKm2)}<div class="detail-field full-width"><dt>LOCATION DESCRIPTION</dt><dd class="preserve-lines">${escapeHtml(record.locationDescription || 'Not recorded')}</dd></div></dl></section>` +
     `<section class="panel" style="margin-top:22px"><div class="panel-head"><h2 class="panel-title">Alternative & historical names</h2><span class="pill">${record.aliases.length} recorded</span></div>${record.aliases.length ? `<div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Language</th></tr></thead><tbody>${record.aliases.map((alias) => `<tr><td>${escapeHtml(alias.name)}</td><td>${escapeHtml(alias.kind.toLowerCase())}</td><td>${escapeHtml(alias.language || '—')}</td></tr>`).join('')}</tbody></table></div>` : empty('book', 'No documented alternative or historical names', 'This directory has no sourced name variants for this village yet.')}</section>` +
     villageReferencePanel(record.references || []) +
+    villageNarrativePanel(record) +
+    nearbyVillagesPanel(record) +
     populationPanel(record.id) +
-    knowledgePanels(record.id) +
-    `<div class="lower-note">${icon('sources')}<div><h3>The record will grow from here.</h3><p>Nearby-place relationships and further sourced content remain for later milestones. Missing information is left unrecorded.</p></div></div>`
+    knowledgePanels(record.id)
   );
+}
+
+function villageNarrativePanel(record) {
+  const narrative = (label, value, emptyMessage) =>
+    `<div class="detail-field full-width"><dt>${label}</dt><dd dir="auto" class="preserve-lines">${escapeHtml(value || emptyMessage)}</dd></div>`;
+  return `<section class="panel knowledge-panel"><div class="panel-head"><h2 class="panel-title">History & naming origin</h2>${record.overviewSource ? populationSourceLink(record.overviewSource) : ''}</div><dl class="detail-fields">${narrative('HISTORICAL OVERVIEW', record.historicalOverview, 'No sourced overview recorded yet.')}${narrative('NAMING ORIGIN', record.namingOrigin, 'No sourced naming origin recorded yet.')}</dl></section>`;
+}
+
+function elevationField(record) {
+  const lookup = villageStore.elevation;
+  let value = escapeHtml(record.elevationMeters ?? 'Not recorded');
+  const savedEstimate = record.references?.find(
+    (ref) => ref.provider === 'COPERNICUS_DEM_ELEVATION' &&
+      ref.evidence?.elevationMeters === record.elevationMeters,
+  );
+  if (savedEstimate) {
+    const samePoint = savedEstimate.evidence.latitude === record.latitude &&
+      savedEstimate.evidence.longitude === record.longitude;
+    const label = samePoint ? 'estimated' : 'estimated at previous coordinates';
+    value += ` (${label}) · ${populationSourceLink(savedEstimate.source)}`;
+  }
+  if (record.elevationMeters == null && record.latitude != null && record.longitude != null) {
+    if (lookup?.result) {
+      const estimate = lookup.result;
+      value = `${escapeHtml(estimate.elevationMeters)} (estimated) · ${populationSourceLink({ title: estimate.source, url: estimate.sourceUrl })}`;
+    } else {
+      const label = lookup?.loading ? 'Estimating…' : lookup?.error ? 'Retry elevation estimate' : 'Estimate elevation';
+      value = `${lookup?.error ? 'Estimate temporarily unavailable. ' : ''}<button type="button" class="text-link" id="load-elevation" aria-disabled="${Boolean(lookup?.loading)}">${label}</button>`;
+    }
+  }
+  return `<div class="detail-field" id="village-elevation-field"><dt>ELEVATION (METERS)</dt><dd dir="auto" aria-live="polite" tabindex="-1">${value}</dd></div>`;
+}
+
+function nearbyVillagesPanel(record) {
+  const nearby = villageStore.nearby;
+  const hasCoordinates = record.latitude != null && record.longitude != null;
+  let content;
+  if (!hasCoordinates)
+    content = empty('info', 'Coordinates unavailable', 'Nearby villages can be calculated once coordinates are recorded.');
+  else if (nearby?.loading)
+    content = empty('villages', 'Finding nearby villages…', '');
+  else if (nearby?.error)
+    content = empty('info', 'Could not load nearby villages', 'Use Try again to repeat the lookup.');
+  else if (nearby?.result) {
+    const { items, radiusKm } = nearby.result;
+    const distance = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
+    content = items.length
+      ? `<div class="coverage-list">${items.map((item) => `<a class="coverage-row" href="#village-${item.id}"><span class="coverage-icon">${icon('villages')}</span><div><div class="coverage-label" dir="auto">${escapeHtml(villageLabel(item))}</div><div class="coverage-description">${distance.format(item.distanceKm)} km</div></div>${icon('arrow')}</a>`).join('')}</div>`
+      : empty('villages', 'No nearby villages found', `No other village in the directory has recorded coordinates within ${radiusKm} km.`);
+  } else
+    content = empty('villages', 'Find nearby villages', 'See up to 10 villages within 25 km.');
+
+  return `<section id="nearby-villages" class="panel knowledge-panel"><div class="panel-head"><div><h2 class="panel-title">Nearby villages</h2><p class="panel-sub">Straight-line distances from recorded coordinates.</p></div>${hasCoordinates ? `<button type="button" class="text-link" id="load-nearby-villages" aria-disabled="${Boolean(nearby?.loading)}">${nearby?.error ? 'Try again' : nearby?.result ? 'Reload' : 'Show nearby villages'}</button>` : ''}</div><div aria-live="polite">${content}</div></section>`;
+}
+
+async function loadVillageLookup(kind, selector, renderField, focusSelector) {
+  const record = villageStore.detail;
+  if (!record || villageStore[kind]?.loading) return;
+  const lookup = { loading: true };
+  villageStore[kind] = lookup;
+  const updatePanel = () => {
+    if (villageStore[kind] !== lookup || state.page !== `village-${record.id}`) return;
+    const panel = $(selector);
+    if (!panel) return;
+    const restoreFocus = panel.contains(document.activeElement);
+    panel.outerHTML = renderField(record);
+    if (restoreFocus) ($(focusSelector) || $(selector)?.querySelector('[tabindex="-1"]'))?.focus();
+  };
+  updatePanel();
+  try {
+    lookup.result = await api(`/villages/${record.id}/${kind}`, {
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch {
+    lookup.error = true;
+  } finally {
+    lookup.loading = false;
+    updatePanel();
+  }
 }
 
 function villageReferencePanel(references) {
@@ -224,6 +307,9 @@ function villageReferencePanel(references) {
         url.protocol === 'https:' &&
         (url.hostname === 'pcbs.gov.ps' ||
           url.hostname.endsWith('.pcbs.gov.ps') ||
+          (url.hostname === 'www.elections.ps' && url.pathname === '/Portals/0/dalel2025ex.xlsx') ||
+          (url.hostname === 'open-meteo.com' && url.pathname === '/en/docs/elevation-api') ||
+          (url.hostname === 'www.lrcj.org' && url.pathname === '/en/article/1263/index.html') ||
           (url.hostname === 'services8.arcgis.com' &&
             url.pathname === '/x3OYmfTujNHGdoex/ArcGIS/rest/services/Localities_Point_Pop2017/FeatureServer/0') ||
           (url.hostname === 'www.palestineremembered.com' && url.pathname.startsWith('/images/V2/Books/Arij/') && url.pathname.endsWith('.pdf')) ||
@@ -245,7 +331,11 @@ function villageReferencePanel(references) {
     PCBS_LOCALITY: 'Classification report',
     PCBS_LOCALITY_POINT: 'PCBS coordinates',
     ARIJ_TOTAL_AREA: 'Published land area',
+    LRC_TOTAL_AREA: 'Land Research Center area',
     GEOMOLG_LAND_AREA: 'GeoMOLG land boundary',
+    GEOMOLG_LOCAL_AUTHORITY: 'GeoMOLG local authority',
+    CEC_LOCAL_AUTHORITY: 'CEC local authority (2025)',
+    COPERNICUS_DEM_ELEVATION: 'Open-Meteo / Copernicus elevation',
     GEOMOLG_NAME: 'GeoMOLG name spelling',
     MOTA_HISTORICAL_NAME: 'Historical name source',
   };
@@ -254,7 +344,7 @@ function villageReferencePanel(references) {
     link(ref.evidence?.arabicUrl, 'Arabic name source'),
     link(ref.evidence?.englishUrl, 'English name source'),
   ].join('')).join('');
-  return `<section class="panel" style="margin-top:22px"><div class="panel-head"><div><h2 class="panel-title">Record sources</h2><p class="panel-sub">References for the village identity, coordinates and land area.</p></div></div>${classification}<div class="village-actions" style="padding:12px 22px">${links}</div></section>`;
+  return `<section class="panel" style="margin-top:22px"><div class="panel-head"><h2 class="panel-title">Record sources</h2></div>${classification}<div class="village-actions" style="padding:12px 22px">${links}</div></section>`;
 }
 
 async function loadVillageDetail(id) {
@@ -265,6 +355,8 @@ async function loadVillageDetail(id) {
   villageStore.detailLoading = true;
   villageStore.detailError = '';
   villageStore.detail = null;
+  villageStore.nearby = null;
+  villageStore.elevation = null;
   if (state.page === `village-${id}`) $('#main').innerHTML = villageDetail();
   try {
     const record = await api(`/villages/${id}`, {
@@ -348,6 +440,8 @@ async function openVillageForm(record = null) {
     return;
   }
   villageStore.editing = record;
+  const request = ++villageStore.formRequest;
+  const token = state.token;
   villageStore.saving = false;
   $('#village-form').reset();
   $('#village-alias-fields').innerHTML = '';
@@ -359,9 +453,10 @@ async function openVillageForm(record = null) {
   select.innerHTML = '<option value="">Loading governorates…</option>';
   $('#village-submit').disabled = true;
   $('#village-dialog').showModal();
+  void loadVillageNarrativeSources(record, request, token);
   try {
     await loadVillageOptions();
-    if (!$('#village-dialog').open) return;
+    if (!$('#village-dialog').open || request !== villageStore.formRequest || token !== state.token) return;
     select.innerHTML =
       '<option value="">Choose a governorate</option>' +
       villageOptions(record?.governorateId);
@@ -392,15 +487,52 @@ async function openVillageForm(record = null) {
   }
 }
 
+async function loadVillageNarrativeSources(record, request, token) {
+  const history = $('#village-history');
+  const origin = $('#village-name-origin');
+  const source = $('#village-overview-source');
+  const status = $('#village-overview-status');
+  const current = () => $('#village-dialog').open &&
+    request === villageStore.formRequest && token === state.token;
+  history.disabled = origin.disabled = source.disabled = true;
+  history.value = record?.historicalOverview ?? '';
+  origin.value = record?.namingOrigin ?? '';
+  source.replaceChildren();
+  status.textContent = 'Loading sources…';
+  try {
+    const sources = [];
+    let page = 1;
+    let totalPages;
+    do {
+      const result = await api(`/sources?limit=100&page=${page}`, { signal: AbortSignal.timeout(10000) });
+      if (!current()) return;
+      sources.push(...result.data);
+      totalPages = result.meta.totalPages;
+      page++;
+    } while (page <= totalPages);
+    source.append(new Option('Choose a source', ''));
+    for (const item of sources) source.append(new Option(item.title, item.id));
+    source.value = record?.overviewSourceId ?? '';
+    history.disabled = origin.disabled = source.disabled = false;
+    status.textContent = 'Choose one source that supports the text you enter.';
+  } catch {
+    if (current()) status.textContent = 'Sources unavailable. Reopen the form to retry.';
+  }
+}
+
 document.addEventListener('click', (event) => {
   const button = event.target.closest(
-    '#add-village-button, #empty-add-village, #village-signin, #retry-villages, [data-villages-page], #edit-village-button, #remove-village-button, #add-village-alias, [data-remove-alias]',
+    '#add-village-button, #empty-add-village, #village-signin, #retry-villages, [data-villages-page], #edit-village-button, #remove-village-button, #add-village-alias, [data-remove-alias], #load-nearby-villages, #load-elevation',
   );
   if (!button) return;
   if (['add-village-button', 'empty-add-village'].includes(button.id))
     void openVillageForm();
   if (button.id === 'village-signin') openLogin();
   if (button.id === 'retry-villages') void loadVillages();
+  if (button.id === 'load-nearby-villages')
+    void loadVillageLookup('nearby', '#nearby-villages', nearbyVillagesPanel, '#load-nearby-villages');
+  if (button.id === 'load-elevation')
+    void loadVillageLookup('elevation', '#village-elevation-field', elevationField, '#load-elevation');
   if (button.dataset.villagesPage) {
     villageStore.page = Number(button.dataset.villagesPage);
     void loadVillages();
@@ -490,6 +622,19 @@ document.addEventListener('submit', async (event) => {
     $('#village-error').textContent =
       'Provide both latitude and longitude, or leave both empty.';
     return;
+  }
+  if (!form.elements.namedItem('overviewSourceId').disabled) {
+    const historicalOverview = form.elements.namedItem('historicalOverview').value.trim() || null;
+    const namingOrigin = form.elements.namedItem('namingOrigin').value.trim() || null;
+    const overviewSourceId = historicalOverview || namingOrigin ? numeric('overviewSourceId') : null;
+    if ((historicalOverview || namingOrigin) && overviewSourceId === null) {
+      $('#village-error').textContent = 'Choose a source for the overview or naming origin.';
+      return;
+    }
+    if (historicalOverview !== (editing?.historicalOverview ?? null) ||
+        namingOrigin !== (editing?.namingOrigin ?? null) ||
+        overviewSourceId !== (editing?.overviewSourceId ?? null))
+      Object.assign(payload, { historicalOverview, namingOrigin, overviewSourceId });
   }
   villageStore.saving = true;
   $('#village-submit').disabled = true;

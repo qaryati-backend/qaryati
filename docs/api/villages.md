@@ -100,9 +100,17 @@ removed villages and entries without coordinates. Distance, then village ID,
 determines order. The calculation reads a projection of active villages in one
 query, which suits the current catalog size.
 
+The village detail page uses the nearby route when a visitor selects
+**Show nearby villages**. It lists up to ten villages within 25 km and links
+to their records. The panel explains when the current village has no recorded
+coordinates or when the radius contains no results.
+
 Elevation is an on-demand estimate from [Open-Meteo’s Copernicus DEM GLO-90 endpoint](https://open-meteo.com/en/docs/elevation-api).
-The estimate includes its source and requires no database write. The provider
-adapter has a 2.5-second deadline, a 24-hour cache bounded to 500 entries, shared
+The on-demand estimate includes its source and requires no database write.
+The village detail page offers **Estimate elevation** when the village has
+coordinates and its elevation field is empty. Imported terrain estimates are
+stored with a `COPERNICUS_DEM_ELEVATION` reference and labeled as estimated.
+The provider adapter has a 2.5-second deadline, a 24-hour cache bounded to 500 entries, shared
 in-flight calls for identical points, and one outbound call per ten seconds.
 That budget leaves headroom under the provider's published limits for a single
 instance. [Open-Meteo terms](https://open-meteo.com/en/terms)
@@ -126,6 +134,9 @@ fields during a location or identity edit preserves the stored narrative.
 Existing contributor roles, optimistic version checks and transactional audit
 apply. These fields are published with village metadata. For separately
 reviewed historical claims, use the [history collection](knowledge.md).
+Village detail responses include the public `overviewSource` citation.
+The village form lets contributors select an existing source and the detail
+page displays it next to the overview and naming origin.
 
 ### Documented name variants
 

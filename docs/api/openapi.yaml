@@ -34,6 +34,14 @@ paths:
       security: [{"BearerAuth":[]}]
       requestBody: {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/UserInput"}}}}
       responses: {"201":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/User"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"401":{"$ref":"#/components/responses/HTTP401"},"403":{"$ref":"#/components/responses/HTTP403"},"409":{"$ref":"#/components/responses/HTTP409"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
+  /audit:
+    get:
+      tags: ["Audit"]
+      summary: "List recorded changes in descending audit ID order"
+      description: "Access: ADMIN. Returns audit metadata for the workspace."
+      security: [{"BearerAuth":[]}]
+      parameters: [{"name":"page","in":"query","schema":{"type":"integer","minimum":1,"maximum":10000,"default":1}},{"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":100,"default":20}}]
+      responses: {"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/AuditPage"}}}},"400":{"$ref":"#/components/responses/HTTP400"},"401":{"$ref":"#/components/responses/HTTP401"},"403":{"$ref":"#/components/responses/HTTP403"},"429":{"$ref":"#/components/responses/HTTP429"},"500":{"$ref":"#/components/responses/HTTP500"}}
   /governorates:
     get:
       tags: ["Governorates"]
@@ -401,6 +409,7 @@ components:
         updatedAt: {"type":"string","format":"date-time"}
         deletedAt: {"type":"string","format":"date-time","nullable":true}
         references: {"type":"array","items":{"$ref":"#/components/schemas/VillageReference"}}
+        overviewSource: {"type":"object","nullable":true,"additionalProperties":false,"required":["id","title","url","publisher","publicationYear"],"properties":{"id":{"type":"integer","minimum":1,"maximum":2147483647},"title":{"type":"string","minLength":1,"maxLength":300},"url":{"type":"string","minLength":1,"maxLength":2000,"format":"uri","nullable":true},"publisher":{"type":"string","minLength":1,"maxLength":200,"nullable":true},"publicationYear":{"type":"integer","minimum":1,"maximum":2147483647,"nullable":true}}}
     VillageReference:
       type: "object"
       additionalProperties: false
@@ -563,6 +572,13 @@ components:
         limit: {"type":"integer","minimum":1,"maximum":100}
         total: {"type":"integer","minimum":0}
         totalPages: {"type":"integer","minimum":0}
+    AuditPage:
+      type: "object"
+      additionalProperties: false
+      required: ["data","meta"]
+      properties:
+        data: {"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","actorId","action","entityType","entityId","createdAt"],"properties":{"id":{"type":"integer"},"actorId":{"type":"integer"},"action":{"type":"string"},"entityType":{"type":"string"},"entityId":{"type":"integer"},"createdAt":{"type":"string","format":"date-time"}}}}
+        meta: {"$ref":"#/components/schemas/PageMeta"}
     GovernoratePage:
       type: "object"
       additionalProperties: false

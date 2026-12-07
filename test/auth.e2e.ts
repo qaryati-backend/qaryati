@@ -116,6 +116,40 @@ async function main() {
       email: editor.email,
       password,
     });
+    const auditCall = async (query: string, status: number, token?: string) => {
+      const response = await fetch(
+        `${await app.getUrl()}/api/v1/audit${query}`,
+        {
+          headers: token ? { authorization: `Bearer ${token}` } : {},
+        },
+      );
+      const result = await response.json();
+      assert.equal(response.status, status, JSON.stringify(result));
+      assertions++;
+      return result;
+    };
+    await auditCall('', 401);
+    await auditCall('', 403, editorLogin.accessToken);
+    await auditCall('?limit=0', 400, adminLogin.accessToken);
+    const auditPage = await auditCall('?limit=1', 200, adminLogin.accessToken);
+    assert.equal(auditPage.meta.limit, 1);
+    assert.equal(auditPage.data.length, 1);
+    assert.deepEqual(Object.keys(auditPage.data[0]).sort(), [
+      'action',
+      'actorId',
+      'createdAt',
+      'entityId',
+      'entityType',
+      'id',
+    ]);
+    const nextAuditPage = await auditCall(
+      '?page=2&limit=1',
+      200,
+      adminLogin.accessToken,
+    );
+    assert.equal(nextAuditPage.meta.page, 2);
+    if (nextAuditPage.data.length)
+      assert.ok(nextAuditPage.data[0].id < auditPage.data[0].id);
     const governorateCall = async (
       path: string,
       status: number,

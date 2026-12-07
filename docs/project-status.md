@@ -1,6 +1,26 @@
 # Project requirements audit
 
-Review date: 2026-11-28. Basis: the supplied course specification, `Qaryati  - 2026 Fall.pdf`. The October entries document the state recorded at each milestone.
+Review date: 2026-12-08. Basis: the supplied course specification, `Qaryati  - 2026 Fall.pdf`. Dated entries document the state recorded at each milestone.
+
+## Submission verification (2026-12-08)
+
+- Build, lint, five Jest tests, eight Python locality tests and 321 PostgreSQL
+  HTTP checks passed. The OpenAPI 3.0 contract passes specification validation.
+- The administrator-only `GET /api/v1/audit` endpoint and Change history page
+  show paginated audit metadata. PostgreSQL tests cover authentication, role
+  enforcement, invalid pagination and response fields. Edge verified the page
+  after a real village change on an isolated database.
+- The directory includes 360 villages with coordinates, location descriptions,
+  authorities, elevations and reviewed 2017 population records. Of the elevation
+  values, 359 are labeled terrain estimates. Land area is documented for 131
+  villages and sourced narratives and naming origins for seven. The remaining
+  factual gaps are marked in the coverage reports.
+- A separate Docker Compose project applied all migrations and seed batches.
+  Public endpoints returned 329 landmarks, eight historical events, five heritage
+  records, 334 economy records and 482 facilities.
+- Team review, GitHub publication and Apidog import are external delivery steps.
+  See [deployment](deployment.md), the [authority coverage report](database/local-authority-coverage.md)
+  and the [OpenAPI contract](api/openapi.yaml).
 
 ## Delivery preparation (2026-11-28)
 

@@ -176,10 +176,11 @@ export class VillagesService {
         'evidence',
       )
       .all();
-    const sources = origins.length
-      ? await reader.orm.public.Source.where((row) =>
-          row.id.in(origins.map((origin) => origin.sourceId)),
-        )
+    const sourceIds = origins.map((origin) => origin.sourceId);
+    if (village.overviewSourceId !== null)
+      sourceIds.push(village.overviewSourceId);
+    const sources = sourceIds.length
+      ? await reader.orm.public.Source.where((row) => row.id.in(sourceIds))
           .select('id', 'title', 'url', 'publisher', 'publicationYear')
           .all()
       : [];
@@ -187,7 +188,9 @@ export class VillagesService {
       ...origin,
       source: sources.find((source) => source.id === origin.sourceId) ?? null,
     }));
-    return { ...village, governorate, aliases, references };
+    const overviewSource =
+      sources.find((source) => source.id === village.overviewSourceId) ?? null;
+    return { ...village, governorate, aliases, references, overviewSource };
   }
 
   async findOne(id: number) {
@@ -282,7 +285,19 @@ export class VillagesService {
           }),
         );
       }
-      const after = { ...record, governorate, aliases, references: [] };
+      const overviewSource =
+        record.overviewSourceId === null
+          ? null
+          : await tx.orm.public.Source.where({ id: record.overviewSourceId })
+              .select('id', 'title', 'url', 'publisher', 'publicationYear')
+              .first();
+      const after = {
+        ...record,
+        governorate,
+        aliases,
+        references: [],
+        overviewSource,
+      };
       await tx.orm.public.AuditLog.create({
         actorId,
         action: 'CREATE',

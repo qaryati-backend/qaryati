@@ -360,11 +360,14 @@
             Add a name <span data-icon="plus"></span>
           </button>
         </div>
-        <p class="muted">
-          Names are preserved by type. Historical narratives and naming origins
-          will require source references in a later step.
-        </p>
         <div id="village-alias-fields"></div>
+        <label for="village-history">Historical overview</label>
+        <textarea id="village-history" name="historicalOverview" maxlength="12000" rows="4" disabled></textarea>
+        <label for="village-name-origin">Naming origin</label>
+        <textarea id="village-name-origin" name="namingOrigin" maxlength="2000" rows="3" disabled></textarea>
+        <label for="village-overview-source">Source for overview and naming origin</label>
+        <select id="village-overview-source" name="overviewSourceId" disabled></select>
+        <p id="village-overview-status" class="muted" role="status"></p>
         <p id="village-error" class="form-message" role="alert"></p>
         <button type="submit" class="button wide" id="village-submit">
           Save village <span data-icon="check"></span>

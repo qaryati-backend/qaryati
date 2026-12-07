@@ -7,6 +7,7 @@ import { GovernoratesModule } from './governorates/governorates.module';
 import { VillagesModule } from './villages/villages.module';
 import { PopulationModule } from './population/population.module';
 import { KnowledgeModule } from './knowledge/knowledge.module';
+import { AuditController } from './audit/audit.controller';
 
 @Module({
   imports: [
@@ -17,7 +18,7 @@ import { KnowledgeModule } from './knowledge/knowledge.module';
     PopulationModule,
     KnowledgeModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, AuditController],
   providers: [AppService],
 })
 export class AppModule {}

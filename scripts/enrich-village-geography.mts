@@ -7,8 +7,84 @@ const conservation = {
   citation:
     'Table 3.1, Area (dunum), attributed to ARIJ village profiles (2010).',
   year: 2010,
+  publisher: 'Palestine Institute for Biodiversity and Sustainability',
+};
+const furushStudy = {
+  url: 'https://www.lrcj.org/en/article/1263/index.html',
+  title: 'Furush Beit Dajan locality description',
+  citation:
+    'Total village area in the locality description, attributed to GIS-LRC.',
+  year: 2018,
+  publisher: 'Land Research Center',
 };
 const areas = new Map([
+  [
+    '150805',
+    {
+      name: 'Al Badhan',
+      dunums: 13281,
+      path: 'Nablus/al-Badan/en/al-Badan-vp-en.pdf',
+      year: 2014,
+    },
+  ],
+  [
+    '150825',
+    {
+      name: 'An Nassariya',
+      dunums: 8203,
+      path: 'Nablus/al-Nasiriyya/en/al-Nassariya-vp-en.pdf',
+      year: 2014,
+    },
+  ],
+  [
+    '150840',
+    {
+      name: "Al 'Aqrabaniya",
+      dunums: 13574,
+      path: 'Nablus/al-Aqrabaniya/en/al-Aqrabaniya-vp-en.pdf',
+      year: 2014,
+    },
+  ],
+  [
+    '150860',
+    {
+      name: 'Beit Iba',
+      dunums: 4565,
+      path: 'Nablus/Bayt-Iba/en/Bayt-Iba-vp-en.pdf',
+      year: 2014,
+    },
+  ],
+  [
+    '150865',
+    {
+      name: 'Beit Hasan',
+      dunums: 4281,
+      path: 'Nablus/Bayt-Hasan/en/BaytHasan-vp-en.pdf',
+      year: 2014,
+    },
+  ],
+  [
+    '151030',
+    { name: 'Furush Beit Dajan', dunums: 20082, path: '', study: furushStudy },
+  ],
+  [
+    '151180',
+    {
+      name: 'Odala',
+      dunums: 1466,
+      path: 'Nablus/Udala/en/Udala-vp-en.pdf',
+      year: 2014,
+    },
+  ],
+  [
+    '151385',
+    {
+      name: 'Majdal Bani Fadil',
+      dunums: 6651,
+      path: 'Nablus/Majdal-Bani-Fadil/en/Majdal-Bani-Fadil-vp-en.pdf',
+      year: 2014,
+    },
+  ],
   [
     '251315',
     { name: 'Yasuf', dunums: 6037, path: 'Nablus/Yasuf/en/Yasuf-vp-en.pdf' },
@@ -151,6 +227,8 @@ try {
         if (area && ref) {
           const study = 'study' in area ? area.study : undefined;
           const url = study?.url ?? profiles + area.path;
+          const areaProvider =
+            study === furushStudy ? 'LRC_TOTAL_AREA' : 'ARIJ_TOTAL_AREA';
           const existing = await tx.orm.public.Source.where({ url })
             .orderBy((s) => s.id.asc())
             .first();
@@ -158,9 +236,7 @@ try {
             existing ??
             (await tx.orm.public.Source.create({
               url,
-              publisher: study
-                ? 'Palestine Institute for Biodiversity and Sustainability'
-                : publisher,
+              publisher: study?.publisher ?? publisher,
               title: study?.title ?? `${area.name} Village Profile`,
               referenceText:
                 study?.citation ??
@@ -178,17 +254,18 @@ try {
             sourceId: source.id,
             url,
             reportedDunums: area.dunums,
-            measurement: 'ARIJ total locality land',
-            referenceYear: study?.year ?? 2012,
+            measurement: 'Published total locality land area',
+            referenceYear:
+              study?.year ?? ('year' in area ? area.year : undefined) ?? 2012,
           };
           if (
             !(await tx.orm.public.VillageReference.first({
-              provider: 'ARIJ_TOTAL_AREA',
+              provider: areaProvider,
               villageId: id,
             }))
           ) {
             await tx.orm.public.VillageReference.create({
-              provider: 'ARIJ_TOTAL_AREA',
+              provider: areaProvider,
               externalCode: ref.externalCode,
               villageId: id,
               sourceId: source.id,

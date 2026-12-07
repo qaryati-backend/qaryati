@@ -345,18 +345,39 @@ function users() {
   );
 }
 
+let auditState = null;
+
 function audit() {
-  return (
-    pageHeading(
-      'AN ACCOUNTABLE WORKSPACE',
-      'Change history',
-      'A record of who changed what, and when.',
-    ) +
-    notice(
-      '<strong>Account creation is audited.</strong> Those entries are stored in the database. The history-reading service is not connected to this page yet.',
-    ) +
-    `<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Workspace activity</h2><p class="panel-sub">Preserving context as the knowledge evolves.</p></div>${pill('Viewing not connected')}</div><div class="table-wrap"><table><thead><tr><th>Contributor</th><th>Action</th><th>Record</th><th>Date & time</th></tr></thead></table></div>${empty('audit', 'The history will have a home here', 'Once connected, authorized administrators will be able to review recorded changes and their context.', '', true)}</section>`
-  );
+  const heading = pageHeading('WORKSPACE MANAGEMENT', 'Change history', 'Review recorded changes to the workspace.');
+  if (state.user?.role !== 'ADMIN')
+    return heading + empty('shield', 'Administrator access required', 'Sign in as an administrator to view the change history.');
+  const current = auditState;
+  if (!current || current.loading)
+    return heading + empty('audit', 'Loading change history…', '');
+  if (current.error)
+    return heading + empty('info', 'Change history unavailable', 'Try loading the recorded changes again.', `<button class="button button-outline" data-audit-page="${current.page}">Try again</button>`);
+  if (!current.data.length)
+    return heading + empty('audit', 'No recorded changes', '');
+  const date = new Intl.DateTimeFormat('en', {dateStyle:'medium', timeStyle:'short'});
+  const { page, totalPages } = current.meta;
+  return heading + `<section class="panel"><div class="panel-head"><h2 class="panel-title">Workspace activity</h2></div><div class="table-wrap"><table><thead><tr><th>Contributor ID</th><th>Action</th><th>Record</th><th>Date &amp; time</th></tr></thead><tbody>${current.data.map((row) => `<tr><td>${escapeHtml(row.actorId)}</td><td>${escapeHtml(row.action)}</td><td>${escapeHtml(row.entityType)} #${escapeHtml(row.entityId)}</td><td><time datetime="${escapeHtml(row.createdAt)}">${escapeHtml(date.format(new Date(row.createdAt)))}</time></td></tr>`).join('')}</tbody></table></div>${totalPages > 1 ? `<div class="pagination"><button class="button button-outline" data-audit-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>Previous</button><span>Page ${page} of ${totalPages}</span><button class="button button-outline" data-audit-page="${page + 1}" ${page >= totalPages ? 'disabled' : ''}>Next</button></div>` : ''}</section>`;
+}
+
+async function loadAudit(page = 1) {
+  if (state.user?.role !== 'ADMIN') return;
+  const request = { page, loading: true };
+  auditState = request;
+  $('#main').innerHTML = audit();
+  try {
+    Object.assign(request, await api(`/audit?page=${page}&limit=20`, {
+      signal: AbortSignal.timeout(10000),
+    }));
+  } catch {
+    request.error = true;
+  } finally {
+    request.loading = false;
+    if (auditState === request && state.page === 'audit') $('#main').innerHTML = audit();
+  }
 }
 
 function renderNavigation() {
@@ -424,6 +445,8 @@ function render() {
     if (catalog.kind !== kind || previousPage !== state.page)
       void loadCollection(kind);
   }
+  if (state.page === 'audit' && state.user?.role === 'ADMIN' &&
+      (!auditState || previousPage !== 'audit')) void loadAudit();
   ensureVillageRoute();
 }
 
@@ -431,6 +454,7 @@ function signOut(message = 'You have signed out.') {
   state.user = null;
   state.token = null;
   state.created = [];
+  auditState = null;
   document.querySelector('#population-dialog')?.close();
   populationStore.rows = [];
   populationStore.key = '';
@@ -634,9 +658,10 @@ $('#governorate-form').addEventListener('submit', async (event) => {
 });
 document.addEventListener('click', (event) => {
   const button = event.target.closest(
-    '[data-close], [data-tab], [data-prepared], [data-catalog-page], [data-governorates-page], #retry-governorates, #add-governorate-button, #empty-add-governorate, #create-user-button, #account-action',
+    '[data-close], [data-tab], [data-prepared], [data-catalog-page], [data-governorates-page], [data-audit-page], #retry-governorates, #add-governorate-button, #empty-add-governorate, #create-user-button, #account-action',
   );
   if (!button) return;
+  if (button.dataset.auditPage) void loadAudit(Number(button.dataset.auditPage));
   if (button.dataset.close) $(`#${button.dataset.close}`).close();
   if (button.dataset.tab) {
     state.tab = button.dataset.tab;
