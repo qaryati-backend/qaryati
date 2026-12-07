@@ -127,6 +127,19 @@ try {
   });
   candidates.push(
     {
+      code: '010015',
+      name: 'Tinnik',
+      kind: 'TRANSLITERATION',
+      url: ocha,
+      provider: 'OCHA_MAP_NAME',
+      citation: {
+        title: 'Barrier Gates: Northern West Bank',
+        publisher: 'UN OCHA',
+        section: 'Jenin area map label',
+        year: 2005,
+      },
+    },
+    {
       code: '010005',
       name: 'Zabuba',
       kind: 'TRANSLITERATION',

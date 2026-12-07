@@ -16,8 +16,8 @@ Review date: 2026-12-08. Basis: the supplied course specification, `Qaryati  - 2
   villages and sourced narratives and naming origins for eleven. The remaining
   factual gaps are marked in the coverage reports.
 - A separate Docker Compose project applied all migrations and seed batches.
-  After the follow-up imports, public endpoints returned 336 landmarks, eight
-  historical events, seven heritage records, 334 economy records and 482 facilities.
+  After the follow-up imports, public endpoints returned 340 landmarks, eight
+  historical events, eight heritage records, 334 economy records and 482 facilities.
 - Team review, GitHub publication and Apidog import are external delivery steps.
   See [deployment](deployment.md), the [authority coverage report](database/local-authority-coverage.md)
   and the [OpenAPI contract](api/openapi.yaml).

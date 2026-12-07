@@ -51,7 +51,6 @@ const state = {
   expiryTimer: null,
   created: [],
   page: 'overview',
-  tab: 'Identity',
   connected: false,
   governorates: {
     data: [],
@@ -102,11 +101,6 @@ function pageHeading(eyebrow, title, description, action = '') {
 function notice(text) {
   return `<div class="notice">${icon('info')}<span>${text}</span></div>`;
 }
-function unavailableNotice() {
-  return notice(
-    '<strong>This collection is being prepared.</strong> Its data service is not connected yet. No records or totals are shown until real data is available.',
-  );
-}
 function empty(symbol, title, description, action = '', large = false) {
   return `<div class="empty-state ${large ? 'large-empty' : ''}"><span class="empty-symbol">${icon(symbol)}</span><h3>${title}</h3><p>${description}</p>${action}</div>`;
 }
@@ -129,28 +123,21 @@ function overview() {
       `<span class="page-corner">${icon('leaf')}Rooted in place. Connected by knowledge.</span>`,
     ) +
     `<section class="hero" aria-labelledby="hero-title"><div class="hero-copy"><span class="eyebrow">OUR PLACES. OUR COLLECTIVE MEMORY.</span><h2 id="hero-title">Small places.<br><em>Enduring stories.</em></h2><p>A thoughtful home for village identity, history and heritage. Built on reliable sources, one record at a time.</p><div class="hero-actions"><a class="button button-light" href="#villages">Explore villages ${icon('arrow')}</a><a class="button button-ghost" href="#knowledge">Discover collections</a></div></div>${landscape()}<span class="hero-caption">A LANDSCAPE OF LIVING MEMORY</span></section>` +
-    `<section class="metrics" aria-label="Collection availability">${[
-      ['Villages', 'villages', 'Village directory'],
-      ['Heritage & landmarks', 'heritage', 'Places & cultural memory'],
-    ]
-      .map(
-        ([label, symbol, foot]) =>
-          `<article class="metric"><div class="metric-heading">${label}<span class="metric-icon">${icon(symbol)}</span></div><div class="metric-value" aria-label="${symbol === 'villages' && villageStore.summary ? 'Village count' : 'Not available'}">${symbol === 'villages' && villageStore.summary ? villageStore.summary.meta.total : '—'}</div><p class="metric-foot"><span class="mini-dot"></span>${foot}</p></article>`,
-      )
-      .join('')}</section>` +
+    (villageStore.summary
+      ? `<section class="metrics" aria-label="Village count"><a href="#villages" class="metric"><div class="metric-heading">Villages<span class="metric-icon">${icon('villages')}</span></div><div class="metric-value">${villageStore.summary.meta.total}</div><p class="metric-foot">Village directory</p></a></section>`
+      : '') +
     `<div class="dashboard-grid">${villageOverviewPanel()}<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Workspace essentials</h2><p class="panel-sub">Built with trust at its foundation.</p></div></div><div class="coverage-list">${[
-      ['shield', 'Authentication', 'Sign in & role-based access', true],
+      ['shield', 'Authentication', 'Sign in & role-based access'],
       [
         'sources',
         'Source-backed records',
         'References for every important claim',
-        false,
       ],
-      ['history', 'Change history', 'An accountable record of changes', false],
+      ['audit', 'Change history', 'Administrators can review recorded changes'],
     ]
       .map(
-        ([symbol, title, sub, live]) =>
-          `<div class="coverage-row"><span class="coverage-icon">${icon(symbol)}</span><div><div class="coverage-label">${title}</div><div class="coverage-description">${sub}</div></div>${pill(live ? 'Connected' : 'Planned', live)}</div>`,
+        ([symbol, title, sub]) =>
+          `<div class="coverage-row"><span class="coverage-icon">${icon(symbol)}</span><div><div class="coverage-label">${title}</div><div class="coverage-description">${sub}</div></div></div>`,
       )
       .join('')}</div></section></div>`
   );
@@ -314,7 +301,7 @@ function users() {
       'Clear responsibilities. Shared knowledge. An accountable workspace.',
       admin
         ? `<button class="button" id="create-user-button">${icon('plus')}Create account</button>`
-        : `<button class="button" id="account-action">${icon('shield')}${state.user ? 'View my account' : 'Sign in'}</button>`,
+        : state.user ? '' : `<button class="button" id="account-action">${icon('shield')}Sign in</button>`,
     ) +
     account +
     `<div class="role-grid">${[
@@ -339,9 +326,9 @@ function users() {
           `<article class="role-card">${icon(symbol)}<h3>${title}</h3><p>${description}</p></article>`,
       )
       .join('')}</div>` +
-    (admin
-      ? `<section class="panel created-users"><div class="panel-head"><div><h2 class="panel-title">Accounts created this session</h2><p class="panel-sub">Account creation is live. The complete contributor directory is not connected yet.</p></div>${pill('Creation connected', true)}</div>${state.created.length ? `<div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead><tbody>${state.created.map((user) => `<tr><td>${escapeHtml(user.displayName)}</td><td>${escapeHtml(user.email)}</td><td>${escapeHtml(user.role)}</td></tr>`).join('')}</tbody></table></div>` : empty('users', 'Make room for your team', 'Create an editor, reviewer or administrator account. New accounts are saved to the project database.')}</section>`
-      : `<div class="lower-note">${icon('shield')}<div><h3>Access is managed with care.</h3><p>Only administrators can create accounts. Your current role is checked by the server for protected actions.</p></div></div>`)
+    (admin && state.created.length
+      ? `<section class="panel created-users"><div class="panel-head"><h2 class="panel-title">Accounts created this session</h2></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead><tbody>${state.created.map((user) => `<tr><td>${escapeHtml(user.displayName)}</td><td>${escapeHtml(user.email)}</td><td>${escapeHtml(user.role)}</td></tr>`).join('')}</tbody></table></div></section>`
+      : '')
   );
 }
 
@@ -658,27 +645,17 @@ $('#governorate-form').addEventListener('submit', async (event) => {
 });
 document.addEventListener('click', (event) => {
   const button = event.target.closest(
-    '[data-close], [data-tab], [data-prepared], [data-catalog-page], [data-governorates-page], [data-audit-page], #retry-governorates, #add-governorate-button, #empty-add-governorate, #create-user-button, #account-action',
+    '[data-close], [data-catalog-page], [data-governorates-page], [data-audit-page], #retry-governorates, #add-governorate-button, #empty-add-governorate, #create-user-button, #account-action',
   );
   if (!button) return;
   if (button.dataset.auditPage) void loadAudit(Number(button.dataset.auditPage));
   if (button.dataset.close) $(`#${button.dataset.close}`).close();
-  if (button.dataset.tab) {
-    state.tab = button.dataset.tab;
-    render();
-    $(`#tab-${state.tab}`).focus();
-  }
-  if (button.dataset.prepared)
-    toast(
-      `${button.dataset.prepared} will be available when its data service is connected.`,
-    );
   if (button.dataset.catalogPage) void loadCollection(catalog.kind, Number(button.dataset.catalogPage));
   if (button.id === 'create-user-button' && state.user?.role === 'ADMIN') {
     $('#user-error').textContent = '';
     $('#user-dialog').showModal();
   }
-  if (button.id === 'account-action')
-    state.user ? toast(`Signed in as ${state.user.email}.`) : openLogin();
+  if (button.id === 'account-action') openLogin();
   if (
     ['add-governorate-button', 'empty-add-governorate'].includes(button.id) &&
     state.user?.role === 'ADMIN'

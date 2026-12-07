@@ -14,7 +14,7 @@ and publishes the source link with each village profile.
 | ---: | --- | --- | ---: | ---: |
 | 1 | زبوبا | Zububa | 1 | Unavailable |
 | 2 | رمانة | Rummana | Unavailable | Unavailable |
-| 3 | تعنك | Ti'innik | Unavailable | Unavailable |
+| 3 | تعنك | Ti'innik | 1 | Unavailable |
 | 4 | الطيبة | At Tayba | Unavailable | Unavailable |
 | 5 | عربونة | 'Arabbuna | Unavailable | Unavailable |
 | 6 | الجلمة | Al Jalama | Unavailable | Unavailable |

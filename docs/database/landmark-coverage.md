@@ -2,9 +2,9 @@
 
 Catalog coverage verified from the public API for every active demo village. The report describes published records in Qaryati.
 
-- 336 published landmarks across 103 villages.
+- 340 published landmarks across 104 villages.
 - 325 landmarks sourced from GeoMOLG.
-- 257 villages have no documented landmark published in this catalog.
+- 256 villages have no documented landmark published in this catalog.
 
 | Village ID | Arabic | English | Added in GeoMOLG pass | Total published |
 | ---: | --- | --- | ---: | ---: |
@@ -109,7 +109,7 @@ Catalog coverage verified from the public API for every active demo village. The
 | 99 | نصف جبيل | Nisf Jubeil | 0 | 0 |
 | 100 | إجنسنيا | Ijnisinya | 8 | 8 |
 | 101 | طلوزة | Talluza | 26 | 26 |
-| 102 | الناقورة | An Naqura | 0 | 0 |
+| 102 | الناقورة | An Naqura | 0 | 2 |
 | 103 | الباذان | Al Badhan | 0 | 1 |
 | 104 | دير شرف | Deir Sharaf | 6 | 6 |
 | 105 | النصارية | An Nassariya | 0 | 0 |
@@ -120,7 +120,7 @@ Catalog coverage verified from the public API for every active demo village. The
 | 110 | بيت حسن | Beit Hasan | 0 | 1 |
 | 111 | بيت وزن | Beit Wazan | 0 | 0 |
 | 112 | عين شبلي | 'Ein Shibli | 0 | 0 |
-| 113 | عزموط | 'Azmut | 1 | 1 |
+| 113 | عزموط | 'Azmut | 1 | 2 |
 | 114 | دير الحطب | Deir al Hatab | 0 | 0 |
 | 115 | صرة | Sarra | 2 | 2 |
 | 116 | سالم | Salim | 0 | 0 |
@@ -141,7 +141,7 @@ Catalog coverage verified from the public API for every active demo village. The
 | 131 | أوصرين | Osarin | 0 | 0 |
 | 132 | الطويل وتل الخشبة | Alttawel and Tall al Khashaba | 0 | 0 |
 | 133 | يتما | Yatma | 3 | 3 |
-| 134 | جوريش | Jurish | 3 | 3 |
+| 134 | جوريش | Jurish | 3 | 4 |
 | 135 | تلفيت | Talfit | 0 | 0 |
 | 136 | الساوية | As Sawiya | 0 | 0 |
 | 137 | مجدل بني فاضل | Majdal Bani Fadil | 0 | 0 |

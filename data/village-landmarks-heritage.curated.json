@@ -1,6 +1,81 @@
 {
   "records": [
     {
+      "code": "151345",
+      "kind": "landmarks",
+      "category": "RELIGIOUS",
+      "title": "Shrine of Sheikh Hatem al-Asam",
+      "description": "ARIJ lists the shrine among the sites of archaeological interest in Jurish.",
+      "source": {
+        "url": "https://www.palestineremembered.com/images/V2/Books/Arij/Nablus/Jurish/en/Jurish-vp-en.pdf#page=7",
+        "title": "Jurish Village Profile",
+        "publisher": "Applied Research Institute – Jerusalem (ARIJ)"
+      },
+      "evidence": {
+        "section": "Religious and archaeological sites"
+      }
+    },
+    {
+      "code": "150910",
+      "kind": "landmarks",
+      "category": "RELIGIOUS",
+      "title": "Umar ibn Al-Khattab Mosque",
+      "description": "ARIJ identifies this mosque in its village profile for Azmut.",
+      "source": {
+        "url": "https://www.palestineremembered.com/images/V2/Books/Arij/Nablus/Azmut/en/Azmut-vp-en.pdf#page=7",
+        "title": "Azmut Village Profile",
+        "publisher": "Applied Research Institute – Jerusalem (ARIJ)"
+      },
+      "evidence": {
+        "section": "Religious and archaeological sites"
+      }
+    },
+    {
+      "code": "150785",
+      "kind": "landmarks",
+      "category": "NATURAL",
+      "title": "Haron Spring",
+      "description": "ARIJ lists Haron Spring among the named sites in its profile of An Naqura.",
+      "source": {
+        "url": "https://www.palestineremembered.com/images/V2/Books/Arij/Nablus/al-Naqura/en/al-Naqura-vp-en.pdf#page=7",
+        "title": "An Naqura Village Profile",
+        "publisher": "Applied Research Institute – Jerusalem (ARIJ)"
+      },
+      "evidence": {
+        "section": "Religious and archaeological sites"
+      }
+    },
+    {
+      "code": "150785",
+      "kind": "landmarks",
+      "category": "RELIGIOUS",
+      "title": "Al Omari Old Mosque",
+      "description": "The ARIJ profile identifies Al Omari Old Mosque as one of the village’s two mosques at the time of the study.",
+      "source": {
+        "url": "https://www.palestineremembered.com/images/V2/Books/Arij/Nablus/al-Naqura/en/al-Naqura-vp-en.pdf#page=7",
+        "title": "An Naqura Village Profile",
+        "publisher": "Applied Research Institute – Jerusalem (ARIJ)"
+      },
+      "evidence": {
+        "section": "Religious and archaeological sites"
+      }
+    },
+    {
+      "code": "301472",
+      "kind": "heritage",
+      "category": "TRADITION",
+      "title": "Storage in traditional stone houses",
+      "description": "The village profile describes Ottoman-era homes used to store grain, olive oil and water. Surviving stone buildings preserve elements of those domestic storage practices.",
+      "source": {
+        "url": "https://www.mahmiyat.ps/en/ecotourism/2881.html",
+        "title": "Deir Ghassaneh Village",
+        "publisher": "Mahmiyat"
+      },
+      "evidence": {
+        "section": "Traditional houses and storage"
+      }
+    },
+    {
       "code": "010005",
       "kind": "landmarks",
       "category": "OTHER",

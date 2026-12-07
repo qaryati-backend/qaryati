@@ -4,7 +4,7 @@ All 360 active demo villages were checked against the public API. Counts reflect
 
 | Collection | Public records | Villages with records | Villages without published records |
 | --- | ---: | ---: | ---: |
-| heritage | 7 | 7 | 353 |
+| heritage | 8 | 8 | 352 |
 | economy | 334 | 332 | 28 |
 | facilities | 482 | 179 | 181 |
 
@@ -193,7 +193,7 @@ All 360 active demo villages were checked against the public API. Counts reflect
 | 181 | مزارع النوباني | Mazari' an Nubani | Unavailable | 1 | Unavailable |
 | 182 | كفر عين | Kafr 'Ein | Unavailable | 1 | 1 |
 | 183 | بيت ريما | Beit Reema | Unavailable | 1 | Unavailable |
-| 184 | دير غسانة | Deir Ghassana | Unavailable | 1 | Unavailable |
+| 184 | دير غسانة | Deir Ghassana | 1 | 1 | Unavailable |
 | 185 | عارورة | 'Arura | Unavailable | 1 | Unavailable |
 | 186 | اللبن الغربي | Al Lubban al Gharbi | Unavailable | Unavailable | 2 |
 | 187 | دير السودان | Deir as Sudan | Unavailable | 1 | 2 |
