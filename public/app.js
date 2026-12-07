@@ -309,21 +309,24 @@ function users() {
         'book',
         'Editor',
         'Create and edit village information. Connect records to the sources that support them.',
+        'Amr Fadda and Ayman Yaish',
       ],
       [
         'shield',
         'Reviewer',
         'Contribute information and verify population and historical records.',
+        'Amr Fadda and Emad Jararah',
       ],
       [
         'users',
         'Administrator',
         'Manage contributors, assign roles and oversee access to the workspace.',
+        'Amr Fadda and Abd Al Jabar Jawabreh',
       ],
     ]
       .map(
-        ([symbol, title, description]) =>
-          `<article class="role-card">${icon(symbol)}<h3>${title}</h3><p>${description}</p></article>`,
+        ([symbol, title, description, contributors]) =>
+          `<article class="role-card">${icon(symbol)}<h3>${title}</h3><p><strong>${escapeHtml(contributors)}</strong></p><p>${description}</p></article>`,
       )
       .join('')}</div>` +
     (admin && state.created.length
