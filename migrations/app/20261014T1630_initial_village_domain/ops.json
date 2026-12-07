@@ -1,0 +1,1141 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.AuditLog",
+    "label": "Create table \"AuditLog\"",
+    "summary": "Creates table \"AuditLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "AuditLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AuditLog\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AuditLog\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AuditLog\"",
+        "sql": "CREATE TABLE \"public\".\"AuditLog\" (\n  \"action\" text NOT NULL,\n  \"actorId\" int4 NOT NULL,\n  \"after\" json,\n  \"before\" json,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"entityId\" int4 NOT NULL,\n  \"entityType\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"requestId\" text,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"AuditLog_action_check_1cf7cee5\" CHECK (\"action\" IN ('CREATE', 'UPDATE', 'VERIFY', 'REMOVE')),\n  CONSTRAINT \"audit_entity_valid_bb99cc1a\" CHECK (\"entityId\" > 0 AND length(btrim(\"entityType\")) > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AuditLog\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AuditLog\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.Governorate",
+    "label": "Create table \"Governorate\"",
+    "summary": "Creates table \"Governorate\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Governorate"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Governorate\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Governorate\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Governorate\"",
+        "sql": "CREATE TABLE \"public\".\"Governorate\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"nameAr\" text NOT NULL,\n  \"nameEn\" text,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"governorate_name_required_2cf7d5ea\" CHECK (length(btrim(\"nameAr\")) > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Governorate\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Governorate\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.PopulationRecord",
+    "label": "Create table \"PopulationRecord\"",
+    "summary": "Creates table \"PopulationRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PopulationRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PopulationRecord\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PopulationRecord\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PopulationRecord\"",
+        "sql": "CREATE TABLE \"public\".\"PopulationRecord\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"deletedAt\" timestamptz,\n  \"id\" SERIAL NOT NULL,\n  \"notes\" text,\n  \"population\" int4 NOT NULL,\n  \"referenceYear\" int4 NOT NULL,\n  \"sourceId\" int4 NOT NULL,\n  \"status\" text DEFAULT 'DRAFT' NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"verifiedAt\" timestamptz,\n  \"verifiedById\" int4,\n  \"version\" int4 DEFAULT 1 NOT NULL,\n  \"villageId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"PopulationRecord_status_check_f3432412\" CHECK (\"status\" IN ('DRAFT', 'VERIFIED')),\n  CONSTRAINT \"population_nonnegative_2b892fca\" CHECK (population >= 0),\n  CONSTRAINT \"population_verification_consistent_2d6d3642\" CHECK ((status = 'DRAFT' AND \"verifiedById\" IS NULL AND \"verifiedAt\" IS NULL) OR (status = 'VERIFIED' AND \"verifiedById\" IS NOT NULL AND \"verifiedAt\" IS NOT NULL)),\n  CONSTRAINT \"population_version_positive_341aaa74\" CHECK (version > 0),\n  CONSTRAINT \"population_year_positive_26ee6167\" CHECK (\"referenceYear\" > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PopulationRecord\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PopulationRecord\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.Source",
+    "label": "Create table \"Source\"",
+    "summary": "Creates table \"Source\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Source"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Source\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Source\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Source\"",
+        "sql": "CREATE TABLE \"public\".\"Source\" (\n  \"accessedAt\" timestamptz,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"publicationYear\" int4,\n  \"publisher\" text,\n  \"referenceText\" text,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"url\" text,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"source_title_required_e4be2e72\" CHECK (length(btrim(title)) > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Source\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Source\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.User",
+    "label": "Create table \"User\"",
+    "summary": "Creates table \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"User\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"User\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"User\"",
+        "sql": "CREATE TABLE \"public\".\"User\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"displayName\" text NOT NULL,\n  \"email\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"isActive\" bool DEFAULT true NOT NULL,\n  \"passwordHash\" text NOT NULL,\n  \"role\" text DEFAULT 'EDITOR' NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"User_role_check_12b17bce\" CHECK (\"role\" IN ('ADMIN', 'EDITOR', 'REVIEWER')),\n  CONSTRAINT \"user_display_name_required_b8293a10\" CHECK (length(btrim(\"displayName\")) > 0),\n  CONSTRAINT \"user_email_normalized_7d9533be\" CHECK (email = lower(btrim(email)) AND length(email) > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"User\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"User\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.Village",
+    "label": "Create table \"Village\"",
+    "summary": "Creates table \"Village\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Village"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Village\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Village\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Village\"",
+        "sql": "CREATE TABLE \"public\".\"Village\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"deletedAt\" timestamptz,\n  \"elevationMeters\" float8,\n  \"governorateId\" int4 NOT NULL,\n  \"historicalOverview\" text,\n  \"id\" SERIAL NOT NULL,\n  \"landAreaKm2\" float8,\n  \"latitude\" float8,\n  \"localAuthority\" text,\n  \"locationDescription\" text,\n  \"longitude\" float8,\n  \"nameAr\" text NOT NULL,\n  \"nameEn\" text,\n  \"namingOrigin\" text,\n  \"overviewSourceId\" int4,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"version\" int4 DEFAULT 1 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"village_area_positive_5e57732b\" CHECK (\"landAreaKm2\" IS NULL OR \"landAreaKm2\" > 0),\n  CONSTRAINT \"village_coordinates_valid_fec3673b\" CHECK ((latitude IS NULL AND longitude IS NULL) OR (latitude IS NOT NULL AND longitude IS NOT NULL AND latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180)),\n  CONSTRAINT \"village_name_required_2cf7d5ea\" CHECK (length(btrim(\"nameAr\")) > 0),\n  CONSTRAINT \"village_overview_sourced_ae01d949\" CHECK (\"historicalOverview\" IS NULL OR (length(btrim(\"historicalOverview\")) > 0 AND \"overviewSourceId\" IS NOT NULL)),\n  CONSTRAINT \"village_version_positive_341aaa74\" CHECK (version > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Village\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Village\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.VillageName",
+    "label": "Create table \"VillageName\"",
+    "summary": "Creates table \"VillageName\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "VillageName"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"VillageName\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"VillageName\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"VillageName\"",
+        "sql": "CREATE TABLE \"public\".\"VillageName\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"kind\" text NOT NULL,\n  \"language\" text,\n  \"name\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"villageId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"VillageName_kind_check_6f95ae05\" CHECK (\"kind\" IN ('ALTERNATIVE', 'TRANSLITERATION', 'FORMER', 'HISTORICAL')),\n  CONSTRAINT \"village_alias_required_370c3422\" CHECK (length(btrim(name)) > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"VillageName\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"VillageName\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Governorate.Governorate_nameAr_key",
+    "label": "Add unique constraint on \"Governorate\" (nameAr)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Governorate_nameAr_key",
+        "table": "Governorate"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Governorate_nameAr_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Governorate_nameAr_key",
+          "public",
+          "\"public\".\"Governorate\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Governorate_nameAr_key\"",
+        "sql": "ALTER TABLE \"public\".\"Governorate\" ADD CONSTRAINT \"Governorate_nameAr_key\" UNIQUE (\"nameAr\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Governorate_nameAr_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Governorate_nameAr_key",
+          "public",
+          "\"public\".\"Governorate\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.User.User_email_key",
+    "label": "Add unique constraint on \"User\" (email)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "User_email_key",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"User_email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_email_key",
+          "public",
+          "\"public\".\"User\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"User_email_key\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD CONSTRAINT \"User_email_key\" UNIQUE (\"email\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"User_email_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_email_key",
+          "public",
+          "\"public\".\"User\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.VillageName.VillageName_villageId_name_kind_key",
+    "label": "Add unique constraint on \"VillageName\" (villageId, name, kind)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "VillageName_villageId_name_kind_key",
+        "table": "VillageName"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"VillageName_villageId_name_kind_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "VillageName_villageId_name_kind_key",
+          "public",
+          "\"public\".\"VillageName\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"VillageName_villageId_name_kind_key\"",
+        "sql": "ALTER TABLE \"public\".\"VillageName\" ADD CONSTRAINT \"VillageName_villageId_name_kind_key\" UNIQUE (\"villageId\", \"name\", \"kind\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"VillageName_villageId_name_kind_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "VillageName_villageId_name_kind_key",
+          "public",
+          "\"public\".\"VillageName\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AuditLog.AuditLog_actorId_idx_a58f6b4b",
+    "label": "Create index \"AuditLog_actorId_idx_a58f6b4b\" on \"AuditLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AuditLog_actorId_idx_a58f6b4b",
+        "table": "AuditLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AuditLog_actorId_idx_a58f6b4b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AuditLog_actorId_idx_a58f6b4b\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AuditLog_actorId_idx_a58f6b4b\"",
+        "sql": "CREATE INDEX \"AuditLog_actorId_idx_a58f6b4b\" ON \"public\".\"AuditLog\" (\"actorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AuditLog_actorId_idx_a58f6b4b\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AuditLog_actorId_idx_a58f6b4b\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AuditLog.AuditLog_entityType_entityId_createdAt_idx_e9eb579f",
+    "label": "Create index \"AuditLog_entityType_entityId_createdAt_idx_e9eb579f\" on \"AuditLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AuditLog_entityType_entityId_createdAt_idx_e9eb579f",
+        "table": "AuditLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AuditLog_entityType_entityId_createdAt_idx_e9eb579f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AuditLog_entityType_entityId_createdAt_idx_e9eb579f\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AuditLog_entityType_entityId_createdAt_idx_e9eb579f\"",
+        "sql": "CREATE INDEX \"AuditLog_entityType_entityId_createdAt_idx_e9eb579f\" ON \"public\".\"AuditLog\" (\"entityType\", \"entityId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AuditLog_entityType_entityId_createdAt_idx_e9eb579f\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AuditLog_entityType_entityId_createdAt_idx_e9eb579f\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PopulationRecord.PopulationRecord_sourceId_idx_d92a2571",
+    "label": "Create index \"PopulationRecord_sourceId_idx_d92a2571\" on \"PopulationRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PopulationRecord_sourceId_idx_d92a2571",
+        "table": "PopulationRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PopulationRecord_sourceId_idx_d92a2571\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PopulationRecord_sourceId_idx_d92a2571\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PopulationRecord_sourceId_idx_d92a2571\"",
+        "sql": "CREATE INDEX \"PopulationRecord_sourceId_idx_d92a2571\" ON \"public\".\"PopulationRecord\" (\"sourceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PopulationRecord_sourceId_idx_d92a2571\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PopulationRecord_sourceId_idx_d92a2571\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PopulationRecord.PopulationRecord_verifiedById_idx_dfd74b37",
+    "label": "Create index \"PopulationRecord_verifiedById_idx_dfd74b37\" on \"PopulationRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PopulationRecord_verifiedById_idx_dfd74b37",
+        "table": "PopulationRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PopulationRecord_verifiedById_idx_dfd74b37\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PopulationRecord_verifiedById_idx_dfd74b37\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PopulationRecord_verifiedById_idx_dfd74b37\"",
+        "sql": "CREATE INDEX \"PopulationRecord_verifiedById_idx_dfd74b37\" ON \"public\".\"PopulationRecord\" (\"verifiedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PopulationRecord_verifiedById_idx_dfd74b37\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PopulationRecord_verifiedById_idx_dfd74b37\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PopulationRecord.PopulationRecord_villageId_idx_1a08682c",
+    "label": "Create index \"PopulationRecord_villageId_idx_1a08682c\" on \"PopulationRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PopulationRecord_villageId_idx_1a08682c",
+        "table": "PopulationRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PopulationRecord_villageId_idx_1a08682c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PopulationRecord_villageId_idx_1a08682c\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PopulationRecord_villageId_idx_1a08682c\"",
+        "sql": "CREATE INDEX \"PopulationRecord_villageId_idx_1a08682c\" ON \"public\".\"PopulationRecord\" (\"villageId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PopulationRecord_villageId_idx_1a08682c\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PopulationRecord_villageId_idx_1a08682c\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PopulationRecord.PopulationRecord_villageId_referenceYear_id_idx_5be0cd45",
+    "label": "Create index \"PopulationRecord_villageId_referenceYear_id_idx_5be0cd45\" on \"PopulationRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PopulationRecord_villageId_referenceYear_id_idx_5be0cd45",
+        "table": "PopulationRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PopulationRecord_villageId_referenceYear_id_idx_5be0cd45\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PopulationRecord_villageId_referenceYear_id_idx_5be0cd45\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PopulationRecord_villageId_referenceYear_id_idx_5be0cd45\"",
+        "sql": "CREATE INDEX \"PopulationRecord_villageId_referenceYear_id_idx_5be0cd45\" ON \"public\".\"PopulationRecord\" (\"villageId\", \"referenceYear\", \"id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PopulationRecord_villageId_referenceYear_id_idx_5be0cd45\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PopulationRecord_villageId_referenceYear_id_idx_5be0cd45\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PopulationRecord.population_active_source_year_2934776b",
+    "label": "Create index \"population_active_source_year_2934776b\" on \"PopulationRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "population_active_source_year_2934776b",
+        "table": "PopulationRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"population_active_source_year_2934776b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"population_active_source_year_2934776b\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"population_active_source_year_2934776b\"",
+        "sql": "CREATE UNIQUE INDEX \"population_active_source_year_2934776b\" ON \"public\".\"PopulationRecord\" (\"villageId\", \"referenceYear\", \"sourceId\") WHERE (\"deletedAt\" IS NULL)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"population_active_source_year_2934776b\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"population_active_source_year_2934776b\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Village.Village_governorateId_idx_7fdc8882",
+    "label": "Create index \"Village_governorateId_idx_7fdc8882\" on \"Village\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Village_governorateId_idx_7fdc8882",
+        "table": "Village"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Village_governorateId_idx_7fdc8882\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Village_governorateId_idx_7fdc8882\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Village_governorateId_idx_7fdc8882\"",
+        "sql": "CREATE INDEX \"Village_governorateId_idx_7fdc8882\" ON \"public\".\"Village\" (\"governorateId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Village_governorateId_idx_7fdc8882\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Village_governorateId_idx_7fdc8882\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Village.Village_governorateId_nameAr_id_idx_7a22956f",
+    "label": "Create index \"Village_governorateId_nameAr_id_idx_7a22956f\" on \"Village\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Village_governorateId_nameAr_id_idx_7a22956f",
+        "table": "Village"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Village_governorateId_nameAr_id_idx_7a22956f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Village_governorateId_nameAr_id_idx_7a22956f\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Village_governorateId_nameAr_id_idx_7a22956f\"",
+        "sql": "CREATE INDEX \"Village_governorateId_nameAr_id_idx_7a22956f\" ON \"public\".\"Village\" (\"governorateId\", \"nameAr\", \"id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Village_governorateId_nameAr_id_idx_7a22956f\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Village_governorateId_nameAr_id_idx_7a22956f\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Village.Village_overviewSourceId_idx_c2ff3a09",
+    "label": "Create index \"Village_overviewSourceId_idx_c2ff3a09\" on \"Village\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Village_overviewSourceId_idx_c2ff3a09",
+        "table": "Village"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Village_overviewSourceId_idx_c2ff3a09\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Village_overviewSourceId_idx_c2ff3a09\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Village_overviewSourceId_idx_c2ff3a09\"",
+        "sql": "CREATE INDEX \"Village_overviewSourceId_idx_c2ff3a09\" ON \"public\".\"Village\" (\"overviewSourceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Village_overviewSourceId_idx_c2ff3a09\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Village_overviewSourceId_idx_c2ff3a09\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.VillageName.VillageName_villageId_idx_1a08682c",
+    "label": "Create index \"VillageName_villageId_idx_1a08682c\" on \"VillageName\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "VillageName_villageId_idx_1a08682c",
+        "table": "VillageName"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"VillageName_villageId_idx_1a08682c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"VillageName_villageId_idx_1a08682c\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"VillageName_villageId_idx_1a08682c\"",
+        "sql": "CREATE INDEX \"VillageName_villageId_idx_1a08682c\" ON \"public\".\"VillageName\" (\"villageId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"VillageName_villageId_idx_1a08682c\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"VillageName_villageId_idx_1a08682c\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AuditLog.AuditLog_actorId_fkey",
+    "label": "Add foreign key \"AuditLog_actorId_fkey\" on \"AuditLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AuditLog_actorId_fkey",
+        "table": "AuditLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AuditLog_actorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AuditLog_actorId_fkey",
+          "public",
+          "\"public\".\"AuditLog\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AuditLog_actorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AuditLog\"\nADD CONSTRAINT \"AuditLog_actorId_fkey\"\nFOREIGN KEY (\"actorId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AuditLog_actorId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AuditLog_actorId_fkey",
+          "public",
+          "\"public\".\"AuditLog\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PopulationRecord.PopulationRecord_villageId_fkey",
+    "label": "Add foreign key \"PopulationRecord_villageId_fkey\" on \"PopulationRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PopulationRecord_villageId_fkey",
+        "table": "PopulationRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PopulationRecord_villageId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PopulationRecord_villageId_fkey",
+          "public",
+          "\"public\".\"PopulationRecord\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PopulationRecord_villageId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PopulationRecord\"\nADD CONSTRAINT \"PopulationRecord_villageId_fkey\"\nFOREIGN KEY (\"villageId\")\nREFERENCES \"public\".\"Village\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PopulationRecord_villageId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PopulationRecord_villageId_fkey",
+          "public",
+          "\"public\".\"PopulationRecord\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PopulationRecord.PopulationRecord_sourceId_fkey",
+    "label": "Add foreign key \"PopulationRecord_sourceId_fkey\" on \"PopulationRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PopulationRecord_sourceId_fkey",
+        "table": "PopulationRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PopulationRecord_sourceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PopulationRecord_sourceId_fkey",
+          "public",
+          "\"public\".\"PopulationRecord\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PopulationRecord_sourceId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PopulationRecord\"\nADD CONSTRAINT \"PopulationRecord_sourceId_fkey\"\nFOREIGN KEY (\"sourceId\")\nREFERENCES \"public\".\"Source\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PopulationRecord_sourceId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PopulationRecord_sourceId_fkey",
+          "public",
+          "\"public\".\"PopulationRecord\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PopulationRecord.PopulationRecord_verifiedById_fkey",
+    "label": "Add foreign key \"PopulationRecord_verifiedById_fkey\" on \"PopulationRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PopulationRecord_verifiedById_fkey",
+        "table": "PopulationRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PopulationRecord_verifiedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PopulationRecord_verifiedById_fkey",
+          "public",
+          "\"public\".\"PopulationRecord\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PopulationRecord_verifiedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PopulationRecord\"\nADD CONSTRAINT \"PopulationRecord_verifiedById_fkey\"\nFOREIGN KEY (\"verifiedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PopulationRecord_verifiedById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PopulationRecord_verifiedById_fkey",
+          "public",
+          "\"public\".\"PopulationRecord\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Village.Village_governorateId_fkey",
+    "label": "Add foreign key \"Village_governorateId_fkey\" on \"Village\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Village_governorateId_fkey",
+        "table": "Village"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Village_governorateId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Village_governorateId_fkey",
+          "public",
+          "\"public\".\"Village\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Village_governorateId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Village\"\nADD CONSTRAINT \"Village_governorateId_fkey\"\nFOREIGN KEY (\"governorateId\")\nREFERENCES \"public\".\"Governorate\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Village_governorateId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Village_governorateId_fkey",
+          "public",
+          "\"public\".\"Village\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Village.Village_overviewSourceId_fkey",
+    "label": "Add foreign key \"Village_overviewSourceId_fkey\" on \"Village\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Village_overviewSourceId_fkey",
+        "table": "Village"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Village_overviewSourceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Village_overviewSourceId_fkey",
+          "public",
+          "\"public\".\"Village\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Village_overviewSourceId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Village\"\nADD CONSTRAINT \"Village_overviewSourceId_fkey\"\nFOREIGN KEY (\"overviewSourceId\")\nREFERENCES \"public\".\"Source\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Village_overviewSourceId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Village_overviewSourceId_fkey",
+          "public",
+          "\"public\".\"Village\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.VillageName.VillageName_villageId_fkey",
+    "label": "Add foreign key \"VillageName_villageId_fkey\" on \"VillageName\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "VillageName_villageId_fkey",
+        "table": "VillageName"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"VillageName_villageId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "VillageName_villageId_fkey",
+          "public",
+          "\"public\".\"VillageName\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"VillageName_villageId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"VillageName\"\nADD CONSTRAINT \"VillageName_villageId_fkey\"\nFOREIGN KEY (\"villageId\")\nREFERENCES \"public\".\"Village\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"VillageName_villageId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "VillageName_villageId_fkey",
+          "public",
+          "\"public\".\"VillageName\""
+        ]
+      }
+    ]
+  }
+]

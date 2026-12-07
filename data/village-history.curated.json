@@ -1,0 +1,105 @@
+{
+  "records": [
+    {
+      "code": "402000",
+      "kind": "history",
+      "title": "Byzantine monastery restored under Justinian I",
+      "description": "The tourism ministry describes the restoration and expansion of the monastery at Nabi Samwil in the mid-sixth century. The monastery served pilgrims travelling to Jerusalem.",
+      "source": {
+        "url": "https://www.travelpalestine.ps/en/Article/215/Nabi-Samuel-Village",
+        "title": "Nabi Samuel Village",
+        "publisher": "Palestinian Ministry of Tourism and Antiquities"
+      },
+      "evidence": { "period": "mid-sixth century CE" }
+    },
+    {
+      "code": "150785",
+      "kind": "history",
+      "title": "Construction of the castle at the Sheikh Sha’la site",
+      "description": "The tourism ministry records that a small castle was built over the church remains at the Sheikh Sha’la site during the Mamluk period.",
+      "source": {
+        "url": "https://www.travelpalestine.ps/en/Site/71/The-Shrine-of-Sheikh-Sha%E2%80%99la-or-Shu%27ala",
+        "title": "The Shrine of Sheikh Sha’la or Shu’ala",
+        "publisher": "Palestinian Ministry of Tourism and Antiquities"
+      },
+      "evidence": { "period": "Mamluk period" }
+    },
+    {
+      "code": "100870",
+      "kind": "history",
+      "title": "Kur recognized as a Throne Village",
+      "description": "The tourism ministry describes Kur as holding the administrative designation of a Throne Village during the Ottoman era.",
+      "source": {
+        "url": "https://www.travelpalestine.ps/en/Site/167/The-Historical-Palaces---Kur-Village",
+        "title": "The Historical Palaces — Kur Village",
+        "publisher": "Palestinian Ministry of Tourism and Antiquities"
+      },
+      "evidence": { "period": "Ottoman era" }
+    },
+    {
+      "code": "301535",
+      "kind": "history",
+      "year": 1058,
+      "title": "Rebuilding of Al-Aboudieh church",
+      "description": "The Palestinian tourism ministry dates the rebuilding of the Church of Saint Mary, known locally as Al-Aboudieh, to 1058 CE.",
+      "source": {
+        "url": "https://www.travelpalestine.ps/en/Site/29/Dormition-of-the-Theotokos-Church---Al-Aboudieh",
+        "title": "Dormition of the Theotokos Church – Al-Aboudieh",
+        "publisher": "Palestinian Ministry of Tourism and Antiquities"
+      },
+      "evidence": { "section": "Church history and rebuilding" }
+    },
+    {
+      "code": "010510",
+      "kind": "history",
+      "year": 1831,
+      "title": "Destruction of Sanur Citadel",
+      "description": "The Palestinian tourism ministry records the destruction of Sanur Citadel during Ibrahim Pasha’s campaign in 1831.",
+      "source": {
+        "url": "https://www.travelpalestine.ps/en/Site/47/Sanur-Citadel",
+        "title": "Sanur Village / Sanur Citadel",
+        "publisher": "Palestinian Ministry of Tourism and Antiquities"
+      },
+      "evidence": { "section": "Citadel history" }
+    },
+    {
+      "code": "100760",
+      "kind": "history",
+      "year": 2004,
+      "title": "Restoration of Al-Barqawi Castle",
+      "description": "The Palestinian Ministry of Tourism and Antiquities records that it restored Al-Barqawi Castle in Shufa in 2004.",
+      "source": {
+        "url": "https://www.travelpalestine.ps/en/Site/413/Shufa-Town",
+        "title": "Shufa village profile",
+        "publisher": "Palestinian Ministry of Tourism and Antiquities"
+      },
+      "evidence": { "section": "Restoration of historic buildings" }
+    },
+    {
+      "code": "301800",
+      "kind": "history",
+      "year": 1862,
+      "title": "Construction of the Dormition Church in Ein Arik",
+      "description": "The tourism ministry dates the Greek Orthodox Church of the Dormition of the Virgin in Ein Arik to 1862 and describes it as built on remains of earlier churches.",
+      "source": {
+        "url": "https://www.travelpalestine.ps/en/Site/420/Ein-Arik",
+        "title": "Ein Arik village profile",
+        "publisher": "Palestinian Ministry of Tourism and Antiquities"
+      },
+      "evidence": { "section": "Historic monuments in Ein Arik" }
+    },
+    {
+      "code": "010085",
+      "kind": "history",
+      "year": 2012,
+      "title": "Umm Al-Rihan Forest submitted to UNESCO’s Tentative List",
+      "description": "The Permanent Delegation of Palestine submitted Umm Al-Rihan Forest to the UNESCO World Heritage Tentative List in 2012.",
+      "source": {
+        "url": "https://whc.unesco.org/en/tentativelists/5721/",
+        "title": "Umm Al-Rihan Forest, Tentative List",
+        "publisher": "UNESCO World Heritage Centre"
+      },
+      "evidence": { "section": "Date of submission" }
+    }
+  ]
+}

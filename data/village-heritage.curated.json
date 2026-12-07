@@ -1,0 +1,99 @@
+{
+  "records": [
+    {
+      "code": "301800",
+      "kind": "heritage",
+      "category": "AGRICULTURAL_PRACTICE",
+      "title": "Historic olive presses of Ein Arik",
+      "description": "The tourism ministry identifies old olive presses among the village's historic features and connects them with its agricultural heritage.",
+      "source": {
+        "url": "https://www.travelpalestine.ps/en/Site/420/Ein-Arik",
+        "title": "Ein Arik",
+        "publisher": "Palestinian Ministry of Tourism and Antiquities"
+      },
+      "evidence": { "section": "Village profile and historic olive presses" }
+    },
+    {
+      "code": "452300",
+      "kind": "heritage",
+      "category": "TRADITION",
+      "title": "Artas Lettuce Festival",
+      "description": "The tourism ministry documents the Lettuce Festival as a local celebration of the crop for which Artas is known.",
+      "source": {
+        "url": "https://www.travelpalestine.ps/en/Article/148/Artas-Village",
+        "title": "Artas Village",
+        "publisher": "Palestinian Ministry of Tourism and Antiquities"
+      },
+      "evidence": { "section": "Village description and Lettuce Festival" }
+    },
+    {
+      "code": "251315",
+      "kind": "heritage",
+      "category": "TRADITION",
+      "title": "Yasuf Spring Festival",
+      "description": "The tourism ministry lists the Spring Festival among the village's recurring cultural activities.",
+      "source": {
+        "url": "https://www.travelpalestine.ps/en/Site/284/Yasuf%C3%A2%E2%82%AC%E2%84%A2s-Springs",
+        "title": "Yasuf’s Springs",
+        "publisher": "Palestinian Ministry of Tourism and Antiquities"
+      },
+      "evidence": { "section": "Local cultural activities" }
+    },
+    {
+      "code": "452230",
+      "kind": "heritage",
+      "category": "AGRICULTURAL_PRACTICE",
+      "title": "Spring-fed irrigation heritage",
+      "description": "The cultural landscape management plan describes historic irrigation pools on the outskirts of Husan, within the wider terraced landscape of southern Jerusalem.",
+      "source": {
+        "url": "https://whc.unesco.org/document/185240",
+        "title": "Battir cultural landscape management and conservation plan",
+        "publisher": "UNESCO World Heritage Centre"
+      },
+      "evidence": {
+        "section": "Chapter 2, significance of the property and irrigation systems"
+      }
+    },
+    {
+      "code": "301675",
+      "kind": "heritage",
+      "category": "AGRICULTURAL_PRACTICE",
+      "title": "Historic grape pressing in Jifna",
+      "description": "The tourism ministry documents the remains of a grape press at the eastern edge of the old village, along with the locality's history of vineyards.",
+      "source": {
+        "url": "https://www.travelpalestine.ps/en/Site/10/Jifna",
+        "title": "Jifna",
+        "publisher": "Palestinian Ministry of Tourism and Antiquities"
+      },
+      "evidence": {
+        "section": "Village description and archaeological remains"
+      }
+    },
+    {
+      "code": "452300",
+      "kind": "economy",
+      "category": "CROP",
+      "title": "Lettuce cultivation in Artas",
+      "description": "The tourism ministry describes Artas as an agricultural village known particularly for lettuce, with crops cultivated in both summer and winter.",
+      "source": {
+        "url": "https://www.travelpalestine.ps/en/Article/148/Artas-Village",
+        "title": "Artas Village",
+        "publisher": "Palestinian Ministry of Tourism and Antiquities"
+      },
+      "evidence": { "section": "Village agriculture" }
+    },
+    {
+      "code": "100760",
+      "kind": "economy",
+      "category": "CROP",
+      "title": "Olives, cereals and legumes in Shufa",
+      "description": "The tourism ministry describes olive growing and annual cereal and legume crops as characteristic of Shufa's agriculture.",
+      "source": {
+        "url": "https://www.travelpalestine.ps/ar/Site/413",
+        "title": "Shufa village profile",
+        "publisher": "Palestinian Ministry of Tourism and Antiquities"
+      },
+      "evidence": { "section": "Village agriculture" }
+    }
+  ]
+}

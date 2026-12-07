@@ -1,0 +1,38 @@
+x-application: &application
+  image: qaryati-local
+  build: .
+  environment:
+    DATABASE_URL: postgresql://qaryati:qaryati_local_only@db:5432/qaryati
+    JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET to a random secret of at least 32 bytes}
+    PORT: "3000"
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: qaryati
+      POSTGRES_PASSWORD: qaryati_local_only
+      POSTGRES_DB: qaryati
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "qaryati", "-d", "qaryati"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  migrate:
+    <<: *application
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["npm", "run", "db:migrate"]
+  app:
+    <<: *application
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${QARYATI_HTTP_PORT:-3000}:3000"
+
+volumes:
+  db-data:

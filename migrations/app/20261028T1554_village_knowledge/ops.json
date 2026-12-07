@@ -1,0 +1,323 @@
+[
+  {
+    "id": "table.KnowledgeRecord",
+    "label": "Create table \"KnowledgeRecord\"",
+    "summary": "Creates table \"KnowledgeRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "KnowledgeRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"KnowledgeRecord\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"KnowledgeRecord\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"KnowledgeRecord\"",
+        "sql": "CREATE TABLE \"public\".\"KnowledgeRecord\" (\n  \"category\" text,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"datePrecision\" text,\n  \"deletedAt\" timestamptz,\n  \"description\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"kind\" text NOT NULL,\n  \"latitude\" float8,\n  \"longitude\" float8,\n  \"sourceId\" int4 NOT NULL,\n  \"status\" text DEFAULT 'DRAFT' NOT NULL,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"verifiedAt\" timestamptz,\n  \"verifiedById\" int4,\n  \"version\" int4 DEFAULT 1 NOT NULL,\n  \"villageId\" int4 NOT NULL,\n  \"year\" int4,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"KnowledgeRecord_status_check_f3432412\" CHECK (\"status\" IN ('DRAFT', 'VERIFIED')),\n  CONSTRAINT \"knowledge_coordinates_valid_fec3673b\" CHECK ((latitude IS NULL AND longitude IS NULL) OR (latitude IS NOT NULL AND longitude IS NOT NULL AND latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180)),\n  CONSTRAINT \"knowledge_identity_valid_eac94dd1\" CHECK (kind IN ('history', 'landmarks', 'heritage') AND length(btrim(title)) > 0 AND length(btrim(description)) > 0),\n  CONSTRAINT \"knowledge_kind_fields_valid_5fffce9b\" CHECK ((kind = 'history' AND \"datePrecision\" IS NOT NULL AND category IS NULL AND latitude IS NULL AND longitude IS NULL AND ((\"datePrecision\" = 'UNKNOWN' AND year IS NULL) OR (\"datePrecision\" = 'YEAR' AND year IS NOT NULL AND year <> 0))) OR (kind = 'landmarks' AND year IS NULL AND \"datePrecision\" IS NULL AND category IS NOT NULL AND category IN ('RELIGIOUS', 'ARCHAEOLOGICAL', 'HISTORIC_BUILDING', 'NATURAL', 'OTHER')) OR (kind = 'heritage' AND year IS NULL AND \"datePrecision\" IS NULL AND latitude IS NULL AND longitude IS NULL AND category IS NOT NULL AND category IN ('CRAFT', 'FOOD', 'TRADITION', 'AGRICULTURAL_PRACTICE', 'OTHER'))),\n  CONSTRAINT \"knowledge_review_valid_db48e20c\" CHECK (version > 0 AND ((status = 'DRAFT' AND \"verifiedById\" IS NULL AND \"verifiedAt\" IS NULL) OR (status = 'VERIFIED' AND \"verifiedById\" IS NOT NULL AND \"verifiedAt\" IS NOT NULL)))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"KnowledgeRecord\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"KnowledgeRecord\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.KnowledgeRecord.KnowledgeRecord_sourceId_idx_d92a2571",
+    "label": "Create index \"KnowledgeRecord_sourceId_idx_d92a2571\" on \"KnowledgeRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "KnowledgeRecord_sourceId_idx_d92a2571",
+        "table": "KnowledgeRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"KnowledgeRecord_sourceId_idx_d92a2571\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"KnowledgeRecord_sourceId_idx_d92a2571\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"KnowledgeRecord_sourceId_idx_d92a2571\"",
+        "sql": "CREATE INDEX \"KnowledgeRecord_sourceId_idx_d92a2571\" ON \"public\".\"KnowledgeRecord\" (\"sourceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"KnowledgeRecord_sourceId_idx_d92a2571\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"KnowledgeRecord_sourceId_idx_d92a2571\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.KnowledgeRecord.KnowledgeRecord_verifiedById_idx_dfd74b37",
+    "label": "Create index \"KnowledgeRecord_verifiedById_idx_dfd74b37\" on \"KnowledgeRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "KnowledgeRecord_verifiedById_idx_dfd74b37",
+        "table": "KnowledgeRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"KnowledgeRecord_verifiedById_idx_dfd74b37\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"KnowledgeRecord_verifiedById_idx_dfd74b37\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"KnowledgeRecord_verifiedById_idx_dfd74b37\"",
+        "sql": "CREATE INDEX \"KnowledgeRecord_verifiedById_idx_dfd74b37\" ON \"public\".\"KnowledgeRecord\" (\"verifiedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"KnowledgeRecord_verifiedById_idx_dfd74b37\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"KnowledgeRecord_verifiedById_idx_dfd74b37\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.KnowledgeRecord.KnowledgeRecord_villageId_idx_1a08682c",
+    "label": "Create index \"KnowledgeRecord_villageId_idx_1a08682c\" on \"KnowledgeRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "KnowledgeRecord_villageId_idx_1a08682c",
+        "table": "KnowledgeRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"KnowledgeRecord_villageId_idx_1a08682c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"KnowledgeRecord_villageId_idx_1a08682c\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"KnowledgeRecord_villageId_idx_1a08682c\"",
+        "sql": "CREATE INDEX \"KnowledgeRecord_villageId_idx_1a08682c\" ON \"public\".\"KnowledgeRecord\" (\"villageId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"KnowledgeRecord_villageId_idx_1a08682c\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"KnowledgeRecord_villageId_idx_1a08682c\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.KnowledgeRecord.KnowledgeRecord_villageId_kind_status_id_idx_41b2b280",
+    "label": "Create index \"KnowledgeRecord_villageId_kind_status_id_idx_41b2b280\" on \"KnowledgeRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "KnowledgeRecord_villageId_kind_status_id_idx_41b2b280",
+        "table": "KnowledgeRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"KnowledgeRecord_villageId_kind_status_id_idx_41b2b280\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"KnowledgeRecord_villageId_kind_status_id_idx_41b2b280\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"KnowledgeRecord_villageId_kind_status_id_idx_41b2b280\"",
+        "sql": "CREATE INDEX \"KnowledgeRecord_villageId_kind_status_id_idx_41b2b280\" ON \"public\".\"KnowledgeRecord\" (\"villageId\", \"kind\", \"status\", \"id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"KnowledgeRecord_villageId_kind_status_id_idx_41b2b280\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"KnowledgeRecord_villageId_kind_status_id_idx_41b2b280\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.KnowledgeRecord.KnowledgeRecord_villageId_fkey",
+    "label": "Add foreign key \"KnowledgeRecord_villageId_fkey\" on \"KnowledgeRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "KnowledgeRecord_villageId_fkey",
+        "table": "KnowledgeRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"KnowledgeRecord_villageId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "KnowledgeRecord_villageId_fkey",
+          "public",
+          "\"public\".\"KnowledgeRecord\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"KnowledgeRecord_villageId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"KnowledgeRecord\"\nADD CONSTRAINT \"KnowledgeRecord_villageId_fkey\"\nFOREIGN KEY (\"villageId\")\nREFERENCES \"public\".\"Village\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"KnowledgeRecord_villageId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "KnowledgeRecord_villageId_fkey",
+          "public",
+          "\"public\".\"KnowledgeRecord\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.KnowledgeRecord.KnowledgeRecord_sourceId_fkey",
+    "label": "Add foreign key \"KnowledgeRecord_sourceId_fkey\" on \"KnowledgeRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "KnowledgeRecord_sourceId_fkey",
+        "table": "KnowledgeRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"KnowledgeRecord_sourceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "KnowledgeRecord_sourceId_fkey",
+          "public",
+          "\"public\".\"KnowledgeRecord\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"KnowledgeRecord_sourceId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"KnowledgeRecord\"\nADD CONSTRAINT \"KnowledgeRecord_sourceId_fkey\"\nFOREIGN KEY (\"sourceId\")\nREFERENCES \"public\".\"Source\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"KnowledgeRecord_sourceId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "KnowledgeRecord_sourceId_fkey",
+          "public",
+          "\"public\".\"KnowledgeRecord\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.KnowledgeRecord.KnowledgeRecord_verifiedById_fkey",
+    "label": "Add foreign key \"KnowledgeRecord_verifiedById_fkey\" on \"KnowledgeRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "KnowledgeRecord_verifiedById_fkey",
+        "table": "KnowledgeRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"KnowledgeRecord_verifiedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "KnowledgeRecord_verifiedById_fkey",
+          "public",
+          "\"public\".\"KnowledgeRecord\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"KnowledgeRecord_verifiedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"KnowledgeRecord\"\nADD CONSTRAINT \"KnowledgeRecord_verifiedById_fkey\"\nFOREIGN KEY (\"verifiedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"KnowledgeRecord_verifiedById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "KnowledgeRecord_verifiedById_fkey",
+          "public",
+          "\"public\".\"KnowledgeRecord\""
+        ]
+      }
+    ]
+  }
+]

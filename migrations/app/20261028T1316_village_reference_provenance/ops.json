@@ -1,0 +1,368 @@
+[
+  {
+    "id": "table.VillageReference",
+    "label": "Create table \"VillageReference\"",
+    "summary": "Creates table \"VillageReference\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "VillageReference"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"VillageReference\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"VillageReference\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"VillageReference\"",
+        "sql": "CREATE TABLE \"public\".\"VillageReference\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"evidence\" json NOT NULL,\n  \"externalCode\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"importedById\" int4 NOT NULL,\n  \"provider\" text NOT NULL,\n  \"referenceYear\" int4 NOT NULL,\n  \"sourceId\" int4 NOT NULL,\n  \"sourceType\" text NOT NULL,\n  \"villageId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"village_reference_classification_valid_f6f0bcbd\" CHECK (\"sourceType\" = 'RURAL' AND \"referenceYear\" > 0),\n  CONSTRAINT \"village_reference_identity_valid_832b2d9e\" CHECK (length(btrim(provider)) > 0 AND \"externalCode\" ~ '^[0-9]{6}$')\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"VillageReference\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"VillageReference\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.VillageReference.VillageReference_provider_externalCode_key",
+    "label": "Add unique constraint on \"VillageReference\" (provider, externalCode)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "VillageReference_provider_externalCode_key",
+        "table": "VillageReference"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"VillageReference_provider_externalCode_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "VillageReference_provider_externalCode_key",
+          "public",
+          "\"public\".\"VillageReference\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"VillageReference_provider_externalCode_key\"",
+        "sql": "ALTER TABLE \"public\".\"VillageReference\" ADD CONSTRAINT \"VillageReference_provider_externalCode_key\" UNIQUE (\"provider\", \"externalCode\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"VillageReference_provider_externalCode_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "VillageReference_provider_externalCode_key",
+          "public",
+          "\"public\".\"VillageReference\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.VillageReference.VillageReference_provider_villageId_key",
+    "label": "Add unique constraint on \"VillageReference\" (provider, villageId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "VillageReference_provider_villageId_key",
+        "table": "VillageReference"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"VillageReference_provider_villageId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "VillageReference_provider_villageId_key",
+          "public",
+          "\"public\".\"VillageReference\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"VillageReference_provider_villageId_key\"",
+        "sql": "ALTER TABLE \"public\".\"VillageReference\" ADD CONSTRAINT \"VillageReference_provider_villageId_key\" UNIQUE (\"provider\", \"villageId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"VillageReference_provider_villageId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "VillageReference_provider_villageId_key",
+          "public",
+          "\"public\".\"VillageReference\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.VillageReference.VillageReference_importedById_idx_24dd5930",
+    "label": "Create index \"VillageReference_importedById_idx_24dd5930\" on \"VillageReference\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "VillageReference_importedById_idx_24dd5930",
+        "table": "VillageReference"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"VillageReference_importedById_idx_24dd5930\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"VillageReference_importedById_idx_24dd5930\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"VillageReference_importedById_idx_24dd5930\"",
+        "sql": "CREATE INDEX \"VillageReference_importedById_idx_24dd5930\" ON \"public\".\"VillageReference\" (\"importedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"VillageReference_importedById_idx_24dd5930\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"VillageReference_importedById_idx_24dd5930\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.VillageReference.VillageReference_sourceId_idx_d92a2571",
+    "label": "Create index \"VillageReference_sourceId_idx_d92a2571\" on \"VillageReference\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "VillageReference_sourceId_idx_d92a2571",
+        "table": "VillageReference"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"VillageReference_sourceId_idx_d92a2571\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"VillageReference_sourceId_idx_d92a2571\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"VillageReference_sourceId_idx_d92a2571\"",
+        "sql": "CREATE INDEX \"VillageReference_sourceId_idx_d92a2571\" ON \"public\".\"VillageReference\" (\"sourceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"VillageReference_sourceId_idx_d92a2571\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"VillageReference_sourceId_idx_d92a2571\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.VillageReference.VillageReference_villageId_idx_1a08682c",
+    "label": "Create index \"VillageReference_villageId_idx_1a08682c\" on \"VillageReference\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "VillageReference_villageId_idx_1a08682c",
+        "table": "VillageReference"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"VillageReference_villageId_idx_1a08682c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"VillageReference_villageId_idx_1a08682c\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"VillageReference_villageId_idx_1a08682c\"",
+        "sql": "CREATE INDEX \"VillageReference_villageId_idx_1a08682c\" ON \"public\".\"VillageReference\" (\"villageId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"VillageReference_villageId_idx_1a08682c\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"VillageReference_villageId_idx_1a08682c\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.VillageReference.VillageReference_villageId_fkey",
+    "label": "Add foreign key \"VillageReference_villageId_fkey\" on \"VillageReference\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "VillageReference_villageId_fkey",
+        "table": "VillageReference"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"VillageReference_villageId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "VillageReference_villageId_fkey",
+          "public",
+          "\"public\".\"VillageReference\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"VillageReference_villageId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"VillageReference\"\nADD CONSTRAINT \"VillageReference_villageId_fkey\"\nFOREIGN KEY (\"villageId\")\nREFERENCES \"public\".\"Village\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"VillageReference_villageId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "VillageReference_villageId_fkey",
+          "public",
+          "\"public\".\"VillageReference\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.VillageReference.VillageReference_sourceId_fkey",
+    "label": "Add foreign key \"VillageReference_sourceId_fkey\" on \"VillageReference\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "VillageReference_sourceId_fkey",
+        "table": "VillageReference"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"VillageReference_sourceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "VillageReference_sourceId_fkey",
+          "public",
+          "\"public\".\"VillageReference\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"VillageReference_sourceId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"VillageReference\"\nADD CONSTRAINT \"VillageReference_sourceId_fkey\"\nFOREIGN KEY (\"sourceId\")\nREFERENCES \"public\".\"Source\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"VillageReference_sourceId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "VillageReference_sourceId_fkey",
+          "public",
+          "\"public\".\"VillageReference\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.VillageReference.VillageReference_importedById_fkey",
+    "label": "Add foreign key \"VillageReference_importedById_fkey\" on \"VillageReference\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "VillageReference_importedById_fkey",
+        "table": "VillageReference"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"VillageReference_importedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "VillageReference_importedById_fkey",
+          "public",
+          "\"public\".\"VillageReference\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"VillageReference_importedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"VillageReference\"\nADD CONSTRAINT \"VillageReference_importedById_fkey\"\nFOREIGN KEY (\"importedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"VillageReference_importedById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "VillageReference_importedById_fkey",
+          "public",
+          "\"public\".\"VillageReference\""
+        ]
+      }
+    ]
+  }
+]

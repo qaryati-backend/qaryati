@@ -1,0 +1,184 @@
+{
+  "records": [
+    {
+      "code": "151345",
+      "kind": "landmarks",
+      "category": "RELIGIOUS",
+      "title": "Shrine of Sheikh Hatem al-Asam",
+      "description": "ARIJ lists the shrine among the sites of archaeological interest in Jurish.",
+      "source": {
+        "url": "https://www.palestineremembered.com/images/V2/Books/Arij/Nablus/Jurish/en/Jurish-vp-en.pdf#page=7",
+        "title": "Jurish Village Profile",
+        "publisher": "Applied Research Institute – Jerusalem (ARIJ)"
+      },
+      "evidence": {
+        "section": "Religious and archaeological sites"
+      }
+    },
+    {
+      "code": "150910",
+      "kind": "landmarks",
+      "category": "RELIGIOUS",
+      "title": "Umar ibn Al-Khattab Mosque",
+      "description": "ARIJ identifies this mosque in its village profile for Azmut.",
+      "source": {
+        "url": "https://www.palestineremembered.com/images/V2/Books/Arij/Nablus/Azmut/en/Azmut-vp-en.pdf#page=7",
+        "title": "Azmut Village Profile",
+        "publisher": "Applied Research Institute – Jerusalem (ARIJ)"
+      },
+      "evidence": {
+        "section": "Religious and archaeological sites"
+      }
+    },
+    {
+      "code": "150785",
+      "kind": "landmarks",
+      "category": "NATURAL",
+      "title": "Haron Spring",
+      "description": "ARIJ lists Haron Spring among the named sites in its profile of An Naqura.",
+      "source": {
+        "url": "https://www.palestineremembered.com/images/V2/Books/Arij/Nablus/al-Naqura/en/al-Naqura-vp-en.pdf#page=7",
+        "title": "An Naqura Village Profile",
+        "publisher": "Applied Research Institute – Jerusalem (ARIJ)"
+      },
+      "evidence": {
+        "section": "Religious and archaeological sites"
+      }
+    },
+    {
+      "code": "150785",
+      "kind": "landmarks",
+      "category": "RELIGIOUS",
+      "title": "Al Omari Old Mosque",
+      "description": "The ARIJ profile identifies Al Omari Old Mosque as one of the village’s two mosques at the time of the study.",
+      "source": {
+        "url": "https://www.palestineremembered.com/images/V2/Books/Arij/Nablus/al-Naqura/en/al-Naqura-vp-en.pdf#page=7",
+        "title": "An Naqura Village Profile",
+        "publisher": "Applied Research Institute – Jerusalem (ARIJ)"
+      },
+      "evidence": {
+        "section": "Religious and archaeological sites"
+      }
+    },
+    {
+      "code": "301472",
+      "kind": "heritage",
+      "category": "TRADITION",
+      "title": "Storage in traditional stone houses",
+      "description": "The village profile describes Ottoman-era homes used to store grain, olive oil and water. Surviving stone buildings preserve elements of those domestic storage practices.",
+      "source": {
+        "url": "https://www.mahmiyat.ps/en/ecotourism/2881.html",
+        "title": "Deir Ghassaneh Village",
+        "publisher": "Mahmiyat"
+      },
+      "evidence": {
+        "section": "Traditional houses and storage"
+      }
+    },
+    {
+      "code": "010005",
+      "kind": "landmarks",
+      "category": "OTHER",
+      "title": "Old village well",
+      "description": "A local account describes the old well as a source of drinking water in Zububa around 1948.",
+      "source": {
+        "url": "https://www.palestineremembered.com/GeoPoints/Zububa_1729/Article_9115.html",
+        "title": "Local account of Zububa, part 1",
+        "publisher": "Palestine Remembered community archive"
+      },
+      "evidence": {
+        "section": "Water in Zububa"
+      }
+    },
+    {
+      "code": "010005",
+      "kind": "heritage",
+      "category": "TRADITION",
+      "title": "Collecting winter rainwater",
+      "description": "The local account of Zububa recalls households collecting winter rainwater in cisterns alongside drawing drinking water from the village well.",
+      "source": {
+        "url": "https://www.palestineremembered.com/GeoPoints/Zububa_1729/Article_9115.html",
+        "title": "Local account of Zububa, part 1",
+        "publisher": "Palestine Remembered community archive"
+      },
+      "evidence": {
+        "section": "Water in Zububa"
+      }
+    },
+    {
+      "code": "150805",
+      "kind": "landmarks",
+      "category": "ARCHAEOLOGICAL",
+      "title": "Al Mahmudiya Watermill",
+      "description": "ARIJ identifies Al Mahmudiya as one of the historic watermills in Al Badhan and locates it on the village map.",
+      "source": {
+        "url": "https://www.palestineremembered.com/images/V2/Books/Arij/Nablus/al-Badan/en/al-Badan-vp-en.pdf#page=7",
+        "title": "Al Badhan Village Profile",
+        "publisher": "Applied Research Institute – Jerusalem (ARIJ)"
+      },
+      "evidence": {
+        "section": "Religious and Archaeological Sites and Map 2"
+      }
+    },
+    {
+      "code": "150805",
+      "kind": "heritage",
+      "category": "CRAFT",
+      "title": "Water-powered grain milling",
+      "description": "The Ministry of Tourism and Antiquities documents how the valley’s Ottoman-period mills used channelled water to turn wheels and drive grain millstones.",
+      "source": {
+        "url": "https://www.travelpalestine.ps/en/Site/72/Al-Badhan-Village",
+        "title": "Al-Badhan Village",
+        "publisher": "Palestinian Ministry of Tourism and Antiquities"
+      },
+      "evidence": {
+        "section": "Ottoman-period grain milling"
+      }
+    },
+    {
+      "code": "150840",
+      "kind": "landmarks",
+      "category": "ARCHAEOLOGICAL",
+      "title": "Tal Al Fokhar",
+      "description": "ARIJ identifies Tal Al Fokhar as a site of archaeological interest in Al Aqrabaniya.",
+      "source": {
+        "url": "https://www.palestineremembered.com/images/V2/Books/Arij/Nablus/al-Aqrabaniya/en/al-Aqrabaniya-vp-en.pdf#page=7",
+        "title": "Al Aqrabaniya Village Profile",
+        "publisher": "Applied Research Institute – Jerusalem (ARIJ)"
+      },
+      "evidence": {
+        "section": "Religious and archaeological sites"
+      }
+    },
+    {
+      "code": "150865",
+      "kind": "landmarks",
+      "category": "NATURAL",
+      "title": "Ein Maska old spring",
+      "description": "ARIJ lists the old spring of Ein Maska among the places of archaeological interest in Beit Hasan.",
+      "source": {
+        "url": "https://www.palestineremembered.com/images/V2/Books/Arij/Nablus/Bayt-Hasan/en/BaytHasan-vp-en.pdf#page=7",
+        "title": "Beit Hasan Village Profile",
+        "publisher": "Applied Research Institute – Jerusalem (ARIJ)"
+      },
+      "evidence": {
+        "section": "Religious and Archaeological Sites"
+      }
+    },
+    {
+      "code": "151180",
+      "kind": "landmarks",
+      "category": "RELIGIOUS",
+      "title": "Old mosque and well",
+      "description": "The village profile describes an old mosque containing a historic water well in Odala.",
+      "source": {
+        "url": "https://www.palestineremembered.com/images/V2/Books/Arij/Nablus/Udala/en/Udala-vp-en.pdf#page=7",
+        "title": "Odala Village Profile",
+        "publisher": "Applied Research Institute – Jerusalem (ARIJ)"
+      },
+      "evidence": {
+        "section": "Religious and Archaeological Sites"
+      }
+    }
+  ]
+}

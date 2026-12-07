@@ -1,118 +1,80 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Qaryati
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A Palestinian villages knowledge platform for the Advanced Software Engineering course project. The backend uses NestJS, TypeScript, PostgreSQL and the existing Prisma 8 release-candidate contract setup. An optional English HTML/CSS/JavaScript workspace is served by the same application.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Implemented
 
-## Description
+- JWT sign-in, current database-backed roles, administrator account creation and local recovery; password resets invalidate old tokens.
+- Sourced PCBS governorate reference import, public search/sort/pagination and administrator-only creation.
+- Village identity/location, governorate affiliation, typed alternative names, public directory/details, editor/reviewer/admin writes, version-conflict protection and administrator-only logical removal.
+- Geographic proximity and source-attributed terrain elevation from a replaceable external provider. See [geographic lookups](docs/api/villages.md#geographic-lookups).
+- Bibliographic source creation/listing and sourced population history: drafts, reviewer/admin approval, reviewed-only public reads, version conflicts and retained removals. See [population API](docs/api/population.md).
+- Sourced history, landmarks and heritage with constrained categories/dates/coordinates, review, versioned writes, audit and English village panels. See [knowledge API](docs/api/knowledge.md).
+- Agriculture/economy and facilities with source-backed drafts/review, typed categories, optional facility coordinates and English village panels. See [economy/facilities API](docs/api/economy-facilities.md).
+- Transactional audit snapshots for important writes, input validation and consistent errors.
+- Real frontend workflows and isolated PostgreSQL integration tests.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+See the [requirements audit](docs/project-status.md) for remaining factual curation, API documentation acceptance and Git workflow.
 
-## Project setup
+## Local development
 
-```bash
-$ npm install
+For combined API and PostgreSQL startup, use [Local Docker deployment](docs/deployment.md). The separate database-only workflow below supports running the API directly on your workstation.
+
+Use Node.js 24 (the version tested locally), npm, and Docker Desktop with its engine running. PostgreSQL is published at `127.0.0.1:15432` to avoid the Windows PostgreSQL service on 5432.
+
+From the outer directory containing `docker-compose.yml`:
+
+```powershell
+docker compose up -d postgres
+cd qaryati
+npm ci
 ```
 
-## Compile and run the project
+Create `.env` from `.env.example` only if it does not already exist. Set DATABASE_URL to match the local Compose credentials/database and port 15432; configure a random JWT_SECRET of at least 32 bytes. Never commit real secrets. Existing configured workspaces should keep their `.env`.
 
-```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+```powershell
+npm run contract:emit
+npm run migration:check
+npm run db:migrate
+npm run db:verify
+# First administrator only; prompts for hidden password input.
+npm run auth:bootstrap
+# Preview, then explicitly import the missing reference names.
+npm run db:seed:governorates
+npm run db:seed:governorates -- --apply
+# Preview/apply the separate code-matched rural-locality dataset (not raw PDF guesses).
+npm run db:import:localities
+npm run db:import:localities -- --apply
+npm run start:dev
 ```
 
-## Run tests
+Open `http://localhost:3000/`. Sign in to create/edit villages. Public directory: `http://localhost:3000/#villages`. Keep the development-server terminal open. Password recovery is `npm run auth:reset-password` from another terminal; do not rerun bootstrap to change an existing password.
 
-```bash
-# unit tests
-$ npm run test
+The baseline migration targets an empty database. Reconcile existing schema/history before migrating an unrelated database; do not reset volumes to resolve a mismatch. See [database setup](docs/database/setup.md).
 
-# e2e tests
-$ npm run test:e2e
+## Validation
 
-# test coverage
-$ npm run test:cov
+```powershell
+npm run build
+npm run lint
+npm test -- --runInBand
 ```
 
-## Deployment
+For integration tests, create a separate test database, apply the same migrations using its connection configuration, then set TEST_DATABASE_URL and run `npm run test:e2e`. Its database name must differ from DATABASE_URL. The suite uses temporary synthetic accounts/records, validates auth/governorates/reference imports/recovery/villages and removes its own test data. Do not run it against the application database.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+`npm run start:prod` runs compiled `dist/main.js` with tsx because the existing TypeScript setup emits extensionless ESM imports. Keep `public/` beside the compiled application and run from the project directory.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+## Engineering documentation
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+- [Architecture and boundaries](docs/architecture/overview.md)
+- [Database design and ERD](docs/database/design.md)
+- [Authentication API and recovery](docs/api/auth.md)
+- [Governorates API](docs/api/governorates.md) and [reference provenance](docs/database/governorate-reference.md)
+- [Villages API, validation and version conflicts](docs/api/villages.md)
+- [OpenAPI 3.0 contract for import into Apidog](docs/api/openapi.yaml)
+- [Official locality import, sources and held records](docs/database/locality-import.md)
+- [k6 performance report and reproduction](docs/performance.md)
+- ADRs: [authentication](docs/adr/001-authentication.md), [village consistency](docs/adr/002-village-consistency.md), [modular monolith](docs/adr/003-modular-monolith.md)
+- [Frontend behavior](docs/frontend.md) and [course requirement checklist](docs/project-status.md)
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-This project is already instrumented. Create a free account at [observe.nestjs.com](https://observe.nestjs.com), add an application, and paste the generated app key and secret into the `ObserveModule.forRoot()` call in `src/app.module.ts`.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Use feature branches, focused commits and reviewable pull requests. Passing local checks does not substitute for traceable contributions, reviews or the remaining engineering requirements.

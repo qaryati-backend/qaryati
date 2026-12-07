@@ -57,3 +57,18 @@ pids
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+node_modules/
+dist/
+
+# Prisma AI/agent generated files
+.agents/
+.claude/
+.cursor/
+.devin/
+
+# Environment secrets
+.env
+
+# Python data-preparation caches
+__pycache__/
+*.pyc

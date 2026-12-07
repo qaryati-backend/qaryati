@@ -1,0 +1,170 @@
+[
+  {
+    "id": "dropCheckConstraint.KnowledgeRecord.knowledge_identity_valid_eac94dd1",
+    "label": "Drop check constraint \"knowledge_identity_valid_eac94dd1\" on \"KnowledgeRecord\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "knowledge_identity_valid_eac94dd1",
+        "table": "KnowledgeRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"knowledge_identity_valid_eac94dd1\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "knowledge_identity_valid_eac94dd1",
+          "public",
+          "\"public\".\"KnowledgeRecord\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"knowledge_identity_valid_eac94dd1\"",
+        "sql": "ALTER TABLE \"public\".\"KnowledgeRecord\" DROP CONSTRAINT \"knowledge_identity_valid_eac94dd1\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"knowledge_identity_valid_eac94dd1\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "knowledge_identity_valid_eac94dd1",
+          "public",
+          "\"public\".\"KnowledgeRecord\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropCheckConstraint.KnowledgeRecord.knowledge_kind_fields_valid_5fffce9b",
+    "label": "Drop check constraint \"knowledge_kind_fields_valid_5fffce9b\" on \"KnowledgeRecord\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "knowledge_kind_fields_valid_5fffce9b",
+        "table": "KnowledgeRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"knowledge_kind_fields_valid_5fffce9b\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "knowledge_kind_fields_valid_5fffce9b",
+          "public",
+          "\"public\".\"KnowledgeRecord\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"knowledge_kind_fields_valid_5fffce9b\"",
+        "sql": "ALTER TABLE \"public\".\"KnowledgeRecord\" DROP CONSTRAINT \"knowledge_kind_fields_valid_5fffce9b\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"knowledge_kind_fields_valid_5fffce9b\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "knowledge_kind_fields_valid_5fffce9b",
+          "public",
+          "\"public\".\"KnowledgeRecord\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.KnowledgeRecord.knowledge_identity_valid_47027801",
+    "label": "Add check constraint \"knowledge_identity_valid_47027801\" on \"KnowledgeRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "knowledge_identity_valid_47027801",
+        "table": "KnowledgeRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"knowledge_identity_valid_47027801\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "knowledge_identity_valid_47027801",
+          "public",
+          "\"public\".\"KnowledgeRecord\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"knowledge_identity_valid_47027801\"",
+        "sql": "ALTER TABLE \"public\".\"KnowledgeRecord\" ADD CONSTRAINT \"knowledge_identity_valid_47027801\" CHECK (kind IN ('history', 'landmarks', 'heritage', 'economy', 'facilities') AND length(btrim(title)) > 0 AND length(btrim(description)) > 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"knowledge_identity_valid_47027801\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "knowledge_identity_valid_47027801",
+          "public",
+          "\"public\".\"KnowledgeRecord\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.KnowledgeRecord.knowledge_kind_fields_valid_c6512dc6",
+    "label": "Add check constraint \"knowledge_kind_fields_valid_c6512dc6\" on \"KnowledgeRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "knowledge_kind_fields_valid_c6512dc6",
+        "table": "KnowledgeRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"knowledge_kind_fields_valid_c6512dc6\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "knowledge_kind_fields_valid_c6512dc6",
+          "public",
+          "\"public\".\"KnowledgeRecord\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"knowledge_kind_fields_valid_c6512dc6\"",
+        "sql": "ALTER TABLE \"public\".\"KnowledgeRecord\" ADD CONSTRAINT \"knowledge_kind_fields_valid_c6512dc6\" CHECK ((kind = 'history' AND \"datePrecision\" IS NOT NULL AND category IS NULL AND latitude IS NULL AND longitude IS NULL AND ((\"datePrecision\" = 'UNKNOWN' AND year IS NULL) OR (\"datePrecision\" = 'YEAR' AND year IS NOT NULL AND year <> 0))) OR (kind = 'landmarks' AND year IS NULL AND \"datePrecision\" IS NULL AND category IS NOT NULL AND category IN ('RELIGIOUS', 'ARCHAEOLOGICAL', 'HISTORIC_BUILDING', 'NATURAL', 'OTHER')) OR (kind = 'heritage' AND year IS NULL AND \"datePrecision\" IS NULL AND latitude IS NULL AND longitude IS NULL AND category IS NOT NULL AND category IN ('CRAFT', 'FOOD', 'TRADITION', 'AGRICULTURAL_PRACTICE', 'OTHER')) OR (kind = 'economy' AND year IS NULL AND \"datePrecision\" IS NULL AND latitude IS NULL AND longitude IS NULL AND category IS NOT NULL AND category IN ('CROP', 'LIVESTOCK', 'CRAFT', 'INDUSTRY', 'TRADE', 'SERVICE', 'OTHER')) OR (kind = 'facilities' AND year IS NULL AND \"datePrecision\" IS NULL AND category IS NOT NULL AND category IN ('SCHOOL', 'CLINIC', 'LIBRARY', 'COMMUNITY_CENTER', 'PARK', 'SPORTS', 'OTHER')))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"knowledge_kind_fields_valid_c6512dc6\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "knowledge_kind_fields_valid_c6512dc6",
+          "public",
+          "\"public\".\"KnowledgeRecord\""
+        ]
+      }
+    ]
+  }
+]
