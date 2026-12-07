@@ -29,5 +29,49 @@ docker compose exec app npm run db:seed:governorates -- --apply
 docker compose exec app npm run db:import:localities -- --apply
 ```
 
+## Load the demo collections
+
+After the PCBS village import, set `SEED_ADMIN_EMAIL` to the active administrator
+you just provisioned. Run the batches in this order so curated geographic
+values take precedence and descriptions can use the imported coordinates.
+GeoMOLG and PCBS batches need outbound HTTPS access.
+
+```powershell
+$env:SEED_ADMIN_EMAIL = '<administrator email>'
+$batches = @(
+  'enrich-asira-al-qibliya.mts',
+  'enrich-locality-coordinates.mts',
+  'enrich-village-geography.mts',
+  'enrich-locality-land-areas.mts',
+  'import-village-aliases.mts',
+  'import-population-2017.mts',
+  'import-landmarks.mts',
+  'import-geomolg-landmarks.mts',
+  'import-village-knowledge.mts'
+)
+foreach ($batch in $batches) {
+  $entry = "scripts/$batch"
+  $arguments = if ($batch -in @('enrich-asira-al-qibliya.mts', 'import-landmarks.mts')) {
+    @()
+  } else {
+    @('--apply')
+  }
+  docker compose exec -T -e SEED_ADMIN_EMAIL app node_modules/.bin/tsx $entry @arguments
+  if ($LASTEXITCODE -ne 0) { throw "Import stopped at $batch" }
+}
+```
+
+Review the population import output and its PCBS source before publishing the
+drafts. Then verify the sample village and collection endpoints:
+
+```powershell
+docker compose exec -T -e SEED_ADMIN_EMAIL app node_modules/.bin/tsx scripts/verify-population-2017.mts
+if ($LASTEXITCODE -ne 0) { throw 'Population approval failed' }
+$port = if ($env:QARYATI_HTTP_PORT) { $env:QARYATI_HTTP_PORT } else { '3000' }
+$api = "http://127.0.0.1:$port/api/v1"
+(Invoke-RestMethod "$api/villages?limit=1").meta.total
+(Invoke-RestMethod "$api/knowledge/landmarks?limit=1").meta.total
+```
+
 `docker compose down` stops the deployment and preserves its database volume.
 Use a distinct Compose project name for a disposable test database.

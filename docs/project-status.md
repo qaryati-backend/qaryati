@@ -30,6 +30,33 @@ snapshot, and alternative-name search. Integration evidence covers villages
 with coordinates; the imported PCBS names-only records still need vetted
 coordinates to use the geographic lookups.
 
+## Fresh deployment verification (2026-12-07)
+
+A clean Docker Compose project started with an empty PostgreSQL volume.
+The documented bootstrap, migration and data import sequence reproduced
+360 villages with coordinates and location descriptions and one approved
+2017 census record for each village. Public catalog smoke checks returned
+329 landmarks, 8 historical events, 5 heritage records, 334 economy records
+and 482 school records. The UI entry point responded and the account endpoint
+required authentication. See [deployment](deployment.md).
+
+Latest local build, lint and all five unit tests passed. The OpenAPI document
+parsed with 29 operations and all component references resolved. Import into
+Apidog remains to be checked with the account used for delivery. The submission
+branch is `develop`; moving changes to `main` requires the team's PR decision.
+
+The coverage reports record the current gaps by village: [geography](database/village-geography-review.md),
+[landmarks](database/landmark-coverage.md), [heritage, economy and schools](database/knowledge-collection-coverage.md),
+and [names and historical events](database/name-history-coverage.md).
+
+The dependency lock now resolves `cross-spawn` to 7.1.2, `body-parser` to
+2.4.0 and `qs` to 6.17.1. The post-update `npm audit --omit=dev` reports
+zero critical findings, 17 high and five moderate. Remaining findings
+include Prisma CLI dependencies and Multer, which the current application
+does not use for upload routes. The audit's Prisma remediation proposes a
+major downgrade. The project uses Prisma 8 contracts and migrations, so
+that change needs its own compatibility verification.
+
 ## This operation: sourced governorate reference data
 
 | Check | Evidence / acceptance condition |
